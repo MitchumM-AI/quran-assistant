@@ -6,7 +6,7 @@
  *  - Big immutable data (quran.json): CACHE-FIRST — never changes, serve fast.
  * Bump CACHE on any core-file change.
  */
-const CACHE = 'quran-assistant-v11';
+const CACHE = 'quran-assistant-v12';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './semantic.js',
   './manifest.webmanifest', './concepts.json', './data/quran.json'
@@ -24,7 +24,11 @@ self.addEventListener('activate', e => {
   );
 });
 
-function isData(url) { return url.pathname.endsWith('/data/quran.json'); }
+function isData(url) {
+  // Cache-first for big immutable files: the dataset, and the self-hosted
+  // library / ONNX wasm / model files under /vendor/.
+  return url.pathname.endsWith('/data/quran.json') || url.pathname.includes('/vendor/');
+}
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;

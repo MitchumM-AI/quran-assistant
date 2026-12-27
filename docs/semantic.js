@@ -68,28 +68,46 @@ const Semantic = (() => {
     } catch(e){ return false; }
   }
 
-  // ---- load Transformers.js and the model (lazy, cached by the browser) ----
-  // Try jsDelivr first, then unpkg, so a single CDN hiccup doesn't kill it.
-  const CDNS = [
+  // ---- load Transformers.js and the model ----
+  // SELF-HOSTED, SAME-ORIGIN: the library, the ONNX WASM runtime, and the model
+  // files are all served from this site's own /vendor/ folder. No CDN, no
+  // cross-origin import, no CORS/CSP issues — works on strict browsers and
+  // locked-down networks. (CDN kept only as a last-ditch fallback.)
+  const LIB_LOCAL = './vendor/transformers.web.min.js';
+  const LIB_CDNS  = [
     'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6',
     'https://unpkg.com/@huggingface/transformers@3.7.6'
   ];
   async function importLib(){
+    try { return await import(/* @vite-ignore */ LIB_LOCAL); }
+    catch(e){ console.warn('[Smart search] local lib failed, trying CDN:', e && e.message); }
     let lastErr;
-    for (const url of CDNS){
+    for (const url of LIB_CDNS){
       try { return await import(/* @vite-ignore */ url); }
       catch(e){ lastErr = e; console.warn('[Smart search] CDN failed:', url, e && e.message); }
     }
-    throw new Error('Could not load the search engine library (CDN blocked?): ' + (lastErr && lastErr.message || lastErr));
+    throw new Error('Could not load the search engine library: ' + (lastErr && lastErr.message || lastErr));
   }
 
   async function loadModel(){
     if (extractor) return extractor;
     emit('loading-lib');
     const { pipeline, env } = await importLib();
-    // allow remote model download (HF hub) + browser cache; no local models
-    env.allowLocalModels  = false;
-    env.allowRemoteModels = true;
+
+    // Serve model files from our own site (same origin). env.localModelPath is
+    // the folder that holds <MODEL_ID>/... ; allowRemoteModels stays on as a
+    // fallback so it still works if a local file is somehow missing.
+    try {
+      env.allowLocalModels  = true;
+      env.localModelPath    = new URL('./vendor/models/', location.href).href;
+      env.allowRemoteModels = true;
+      // point the ONNX runtime at our local WASM binaries
+      if (env.backends && env.backends.onnx && env.backends.onnx.wasm){
+        env.backends.onnx.wasm.wasmPaths = new URL('./vendor/', location.href).href;
+        env.backends.onnx.wasm.numThreads = 1; // most reliable across browsers
+      }
+    } catch(e){ console.warn('[Smart search] env config:', e && e.message); }
+
     emit('loading-model', { pct: 0 });
     try {
       extractor = await pipeline('feature-extraction', MODEL_ID, {
