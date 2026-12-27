@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e56">
+<title>Quran Assistant</title>
+<meta name="description" content="Free, offline Quran reference — exact Saheeh International translations, rendered directly from verified data.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-inner">
+    <h1 class="brand">Quran Assistant</h1>
+    <span class="tagline">Saheeh International · offline</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" data-view="search" role="tab" aria-selected="true">Search</button>
+  <button class="tab" data-view="lookup" role="tab" aria-selected="false">Look up</button>
+  <button class="tab" data-view="surahs" role="tab" aria-selected="false">Surahs</button>
+</nav>
+
+<main id="main" class="wrap">
+  <!-- SEARCH -->
+  <section id="view-search" class="view">
+    <div class="field">
+      <input id="search-input" type="search" placeholder="Search the translation… e.g. patience, mercy, orphans" autocomplete="off" aria-label="Search translation">
+    </div>
+    <p id="search-meta" class="meta"></p>
+    <div id="search-results" class="results" aria-live="polite"></div>
+  </section>
+
+  <!-- LOOKUP -->
+  <section id="view-lookup" class="view" hidden>
+    <div class="field">
+      <input id="lookup-input" type="text" placeholder="Reference… e.g. 2:255, Al-Baqarah 255, 1:1" autocomplete="off" aria-label="Verse reference">
+      <button id="lookup-btn" class="btn">Go</button>
+    </div>
+    <p id="lookup-meta" class="meta"></p>
+    <div id="lookup-result" class="results" aria-live="polite"></div>
+  </section>
+
+  <!-- SURAHS -->
+  <section id="view-surahs" class="view" hidden>
+    <div id="surah-list" class="surah-list"></div>
+    <div id="surah-reader" class="results" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Verse text is rendered verbatim from verified data — never generated.</p>
+  <p class="src">English: Saheeh International · Arabic: Uthmani (Hafs)</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
