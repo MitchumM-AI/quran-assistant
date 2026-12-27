@@ -331,16 +331,16 @@ function wireSemanticStatus(){
     switch(phase){
       case 'loading-lib':
         show(); activePhase = phase;
-        elTitle.textContent = 'Starting Smart search';
+        elTitle.textContent = 'Setting up Smart search';
         setIndeterminate();
-        elHint.textContent = 'Loading the on-device engine. This happens once.';
-        startHeartbeat('Preparing the language engine');
+        elHint.textContent = 'Getting the on-device engine ready — just this once. Nothing to do; it all stays private on your device.';
+        startHeartbeat('Preparing the engine');
         break;
 
       case 'loading-model':
         show(); activePhase = phase;
         elTitle.textContent = 'Downloading the language model';
-        elHint.textContent = 'A one-time ~30 MB download. It is then saved on your device and works offline.';
+        elHint.textContent = 'A one-time download that then lives on your device and works offline. You can keep using the app while it finishes.';
         if (d.pct && d.pct > 0){ setPct(d.pct); startHeartbeatMsg('Downloading'); }
         else { setIndeterminate(); startHeartbeat('Downloading'); }
         break;
@@ -349,7 +349,7 @@ function wireSemanticStatus(){
         show(); activePhase = phase;
         const pct = Math.round((d.done / d.total) * 100);
         elTitle.textContent = 'Preparing all 6,236 verses';
-        elHint.textContent = 'Reading the meaning of every verse so your questions match instantly.';
+        elHint.textContent = 'Almost there — reading the meaning of every verse so your questions match instantly. This happens only once.';
         setPct(pct);
         startHeartbeatMsg(d.done.toLocaleString() + ' of ' + d.total.toLocaleString() + ' verses');
         break;
