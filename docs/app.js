@@ -204,8 +204,10 @@ function renderSurahList(){
   SURAHS.forEach(s => {
     const b = document.createElement('button');
     b.className='surah-chip';
+    const arName = (BY_SURAH[s.num] && BY_SURAH[s.num][0] && BY_SURAH[s.num][0].surah_arabic) || '';
     b.innerHTML = '<div class="n">'+s.num+' · '+esc(s.type)+'</div>'+
-      '<div class="nm">'+esc(s.name)+'</div>'+
+      '<div class="nm-row"><span class="nm">'+esc(s.name)+'</span>'+
+        (arName?'<span class="nm-ar" dir="rtl">'+esc(arName)+'</span>':'')+'</div>'+
       '<div class="mn">'+esc(s.meaning)+' · '+s.count+' ayahs</div>';
     b.onclick = ()=>openSurah(s.num);
     frag.appendChild(b);
