@@ -1,0 +1,291 @@
+{
+ "stress & being overwhelmed": {
+  "match": [
+   "stress",
+   "stressed",
+   "overwhelm",
+   "overwhelmed",
+   "pressure",
+   "burnt out",
+   "burnout",
+   "too much",
+   "can't cope",
+   "exhausted",
+   "tired of",
+   "drained"
+  ],
+  "refs": [
+   "2:286",
+   "94:5",
+   "94:6",
+   "65:7",
+   "2:153",
+   "13:28",
+   "3:139"
+  ]
+ },
+ "anxiety & fear": {
+  "match": [
+   "anxiety",
+   "anxious",
+   "afraid",
+   "fear",
+   "scared",
+   "worried",
+   "worry",
+   "panic",
+   "nervous",
+   "dread",
+   "unsafe"
+  ],
+  "refs": [
+   "2:155",
+   "3:173",
+   "9:40",
+   "13:28",
+   "41:30",
+   "3:139",
+   "2:286"
+  ]
+ },
+ "grief & loss": {
+  "match": [
+   "grief",
+   "grieve",
+   "grieving",
+   "loss",
+   "lost someone",
+   "died",
+   "death of",
+   "mourning",
+   "sad",
+   "sadness",
+   "heartbroken",
+   "bereaved"
+  ],
+  "refs": [
+   "2:156",
+   "2:155",
+   "3:185",
+   "21:35",
+   "2:286",
+   "94:5",
+   "13:28"
+  ]
+ },
+ "patience in hardship": {
+  "match": [
+   "patience",
+   "patient",
+   "hardship",
+   "difficult",
+   "struggle",
+   "trial",
+   "test",
+   "suffering",
+   "endure",
+   "persevere",
+   "hard time",
+   "going through"
+  ],
+  "refs": [
+   "2:153",
+   "2:155",
+   "94:5",
+   "94:6",
+   "39:10",
+   "3:200",
+   "16:127"
+  ]
+ },
+ "trust & reliance on God": {
+  "match": [
+   "trust",
+   "rely",
+   "reliance",
+   "depend",
+   "tawakkul",
+   "put my faith",
+   "let go",
+   "control",
+   "uncertain",
+   "future",
+   "unknown"
+  ],
+  "refs": [
+   "65:3",
+   "3:159",
+   "8:2",
+   "9:51",
+   "11:123",
+   "25:58",
+   "3:173"
+  ]
+ },
+ "gratitude & thankfulness": {
+  "match": [
+   "grateful",
+   "gratitude",
+   "thankful",
+   "thanks",
+   "blessed",
+   "blessings",
+   "appreciate",
+   "count my blessings",
+   "alhamdulillah"
+  ],
+  "refs": [
+   "14:7",
+   "2:152",
+   "16:18",
+   "31:12",
+   "27:40",
+   "2:172",
+   "55:13"
+  ]
+ },
+ "forgiveness & repentance": {
+  "match": [
+   "forgive",
+   "forgiveness",
+   "repent",
+   "repentance",
+   "sin",
+   "sinned",
+   "guilt",
+   "guilty",
+   "mistake",
+   "wrong",
+   "ashamed",
+   "tawbah",
+   "mercy"
+  ],
+  "refs": [
+   "39:53",
+   "2:222",
+   "3:135",
+   "4:110",
+   "66:8",
+   "20:82",
+   "25:70"
+  ]
+ },
+ "guidance & feeling lost": {
+  "match": [
+   "guidance",
+   "guide",
+   "lost",
+   "direction",
+   "confused",
+   "clarity",
+   "purpose",
+   "meaning",
+   "which way",
+   "decision",
+   "unsure",
+   "don't know what"
+  ],
+  "refs": [
+   "1:6",
+   "1:7",
+   "2:2",
+   "2:186",
+   "65:2",
+   "65:3",
+   "47:17"
+  ]
+ },
+ "hope & not despairing": {
+  "match": [
+   "hope",
+   "hopeless",
+   "despair",
+   "give up",
+   "no way out",
+   "dark",
+   "depressed",
+   "nothing left",
+   "can't go on"
+  ],
+  "refs": [
+   "39:53",
+   "94:5",
+   "94:6",
+   "12:87",
+   "65:7",
+   "2:286",
+   "93:3"
+  ]
+ },
+ "anger & self-control": {
+  "match": [
+   "anger",
+   "angry",
+   "rage",
+   "temper",
+   "frustrated",
+   "control myself",
+   "restraint",
+   "patience with people",
+   "hold back"
+  ],
+  "refs": [
+   "3:134",
+   "42:37",
+   "41:34",
+   "7:199",
+   "3:159",
+   "16:126"
+  ]
+ },
+ "provision & money worries": {
+  "match": [
+   "money",
+   "provision",
+   "rizq",
+   "poverty",
+   "poor",
+   "income",
+   "job",
+   "work",
+   "sustenance",
+   "財",
+   "can't afford",
+   "bills",
+   "debt",
+   "financial"
+  ],
+  "refs": [
+   "65:3",
+   "65:7",
+   "11:6",
+   "29:60",
+   "2:268",
+   "51:22",
+   "65:2"
+  ]
+ },
+ "injustice & being wronged": {
+  "match": [
+   "injustice",
+   "unfair",
+   "wronged",
+   "oppressed",
+   "mistreated",
+   "betrayed",
+   "taken advantage",
+   "unappreciated",
+   "not valued",
+   "overlooked"
+  ],
+  "refs": [
+   "3:200",
+   "16:127",
+   "42:39",
+   "42:40",
+   "4:148",
+   "2:194",
+   "28:5"
+  ]
+ }
+}

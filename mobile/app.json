@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Quran AI Assistant",
+    "slug": "quran-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "quranassistant",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f6e56"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.mitchumm.quranassistant"
+    },
+    "android": {
+      "package": "io.github.mitchumm.quranassistant",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f6e56"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
