@@ -1,4 +1,4 @@
-# Quran Assistant
+# Quran AI Assistant
 
 A free, open-source Quran reference app with **exact Saheeh International translations**
 and a strict accuracy guarantee: verse text is served **directly from a verified data
