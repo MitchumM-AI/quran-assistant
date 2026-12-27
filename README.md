@@ -20,7 +20,7 @@ Once installed it opens like any app, fully offline. No account, no ads, no trac
 
 | Tab | What it does |
 |-----|--------------|
-| **Ask** | Describe what you're going through in plain words — *"I feel stressed at work"*, *"I lost someone"*, *"I want to be grateful"* — and it finds relevant ayahs by theme. |
+| **Ask** | Ask anything in your own words — *"How can I be a good parent?"*, *"Dealing with a difficult boss"*, *"I feel anxious about the future"* — and it finds relevant ayahs **by meaning**, using an AI model that runs entirely on your device. |
 | **Search** | Find any word in the English translation (e.g. *mercy*, *patience*). |
 | **Look up** | Jump to a verse by reference — `2:255`, `Al-Baqarah 153`, `1:1`. |
 | **Surahs** | Browse all 114 surahs and read any one in full. |
@@ -35,8 +35,28 @@ pulled straight from the data file, exactly as the source has them.
 - **6,236 ayahs** — the complete canonical Hafs count, verified against source
 - **Saheeh International** English translation
 - **Arabic text** (Uthmani) for every ayah
+- **Semantic "Ask anything"** — an on-device AI model finds verses by *meaning*, fully private, offline after a one-time setup
 - **Offline-first** — the entire dataset is a single ~4.3 MB JSON file
 - **Free forever** — no ads, no tracking, no monetization
+
+### Smart search — how "Ask anything" works
+
+The **Ask** tab understands the *meaning* of a question, not just keywords. A small
+sentence-embedding model (`all-MiniLM-L6-v2`, ~30 MB, ONNX) runs **entirely in your
+browser** via [Transformers.js](https://github.com/huggingface/transformers.js):
+
+- **Private by design** — your question never leaves your device. No server, no API, no tracking.
+- **Offline after first use** — the model downloads once and is cached; the verse index is
+  built once (all 6,236 verses) and stored in your browser (IndexedDB). Every search after
+  that is instant and works with no connection.
+- **First run** — the first time you open Ask with Smart search on, you'll see a one-time
+  "downloading model / preparing verses" progress bar (roughly 30–90s on a phone). Keyword
+  results show immediately in the meantime, then upgrade to meaning-based results.
+- **Toggle** — a **Smart search** switch (on by default) lets you fall back to instant
+  keyword-theme matching any time.
+
+**The model only ranks *which* verses are relevant — it never writes verse text.** Arabic
+and translation are always rendered verbatim from `data/quran.json`.
 
 > Built as *sadaqah jariyah* (ongoing charity). Contributions are welcome.
 
@@ -48,11 +68,12 @@ Large language models, asked to produce a well-known verse, will often recite it
 from memory — subtly altered. For scripture, a single wrong word is a failure.
 
 This project's design rule is simple: **the model never touches verse text.** Verse
-text is always rendered verbatim from `data/quran.json`. The "Ask" feature's matching
-layer only chooses *which verse references* are relevant — it never writes a verse.
-Any future AI layer (on-device, see roadmap) may produce *commentary* only, never the
-translation itself. This makes accuracy **structural**, not a matter of hoping the
-model behaves.
+text is always rendered verbatim from `data/quran.json`. This holds even now that a
+real AI model powers the "Ask" tab: the on-device embedding model only ranks *which
+verse references* best match the meaning of a question — it outputs references and a
+relevance score, nothing else. The app then renders those verses straight from the
+data. Any future AI layer may produce *commentary* only, never the translation itself.
+This makes accuracy **structural**, not a matter of hoping the model behaves.
 
 ---
 
@@ -66,16 +87,19 @@ quran-assistant/
 ├── docs/                   # The live web app (PWA) — served by GitHub Pages
 │   ├── index.html
 │   ├── styles.css
-│   ├── app.js              # search, lookup, surah reader, "Ask" concept matching
-│   ├── concepts.json       # life-situation → verse-reference map (the "Ask" index)
+│   ├── app.js              # search, lookup, surah reader, "Ask" (semantic + concept)
+│   ├── semantic.js         # on-device semantic engine (Transformers.js + MiniLM)
+│   ├── concepts.json       # keyword theme → verse-reference map (instant fallback)
 │   ├── sw.js               # service worker (offline)
 │   ├── manifest.webmanifest
 │   └── data/quran.json     # app's copy of the dataset
 ├── scripts/
 │   ├── build_json.py       # Rebuilds quran.json from the source chunks
+│   ├── gen_embeddings.py   # (optional) precompute verse embeddings offline
 │   └── verify_counts.py    # Verifies ayah counts against the canonical Hafs structure
 ├── quran-tool.py           # Reference lookup tool (loads from quran.json)
 ├── CONTRIBUTING.md
+├── SECURITY.md             # How to report a security issue
 ├── ISSUES.md               # Starter tasks for contributors
 ├── LICENSE                 # MIT
 └── README.md
@@ -126,7 +150,8 @@ confirms all 6,236 ayahs are present and correctly numbered.
 - [x] **Phase 1 — Verified core:** complete, audited dataset + reference tooling
 - [x] **Phase 2 — Web app (PWA):** live, offline-first, installable; Ask / Search / Look up / Surahs
 - [ ] **Phase 3 — Native iOS & Android:** cross-platform app (React Native / Expo), both app stores
-- [ ] **Phase 4 — On-device AI:** an embedding model finds verses by meaning on the phone (semantic RAG); an optional small LLM writes short commentary — all offline, verse text still rendered from data, never generated
+- [x] **Phase 4 — On-device semantic search:** an embedding model finds verses by *meaning* in the browser (private, offline after first load); verse text still rendered from data, never generated
+- [ ] **Phase 5 — Optional commentary:** a small on-device LLM writes short, clearly-labelled *commentary* only — never the translation itself; semantic search carries over to the native apps
 
 ---
 

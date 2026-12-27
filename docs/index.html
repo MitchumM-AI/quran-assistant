@@ -94,7 +94,7 @@
 
   <section class="panel" id="about">
     <div class="panel-head"><span class="ornament" aria-hidden="true"></span><h2>About</h2><span class="ornament" aria-hidden="true"></span></div>
-    <p class="mission">The Quran AI Assistant was built to make the words of the Qur'an easy to reach for anyone, anywhere — to ask a question in your own words and be guided to relevant ayahs, with the translation shown exactly as the source has it.</p>
+    <p class="mission">The Quran AI Assistant was built to make the words of the Qur'an easy to reach for anyone, anywhere — to ask a question in your own words and be guided, by meaning, to relevant ayahs, with the translation shown exactly as the source has it. The AI that understands your question runs entirely on your own device.</p>
     <p>It is <b>free for everyone, forever</b> — no ads, no tracking, no accounts, no payment, ever. It works fully offline once installed. It was created as <i>sadaqah jariyah</i> (ongoing charity), in the hope of lasting benefit.</p>
     <p class="by">Built by <b>Mitchum Mohamed</b>. Open source under the MIT License.</p>
   </section>
@@ -103,7 +103,13 @@
     <div class="panel-head"><span class="ornament" aria-hidden="true"></span><h2>Frequently asked</h2><span class="ornament" aria-hidden="true"></span></div>
 
     <details><summary>Is the translation accurate?</summary>
-      <p>Yes. Every verse's Arabic and English is rendered <b>verbatim from a verified data file</b> — the app never generates, rewrites, or paraphrases scripture. The AI only helps find <i>which</i> verses are relevant; it never writes the verse text itself.</p></details>
+      <p>Yes. Every verse's Arabic and English is rendered <b>verbatim from a verified data file</b> — the app never generates, rewrites, or paraphrases scripture. The AI only ranks <i>which</i> verses are relevant to your question; it never writes the verse text itself.</p></details>
+
+    <details><summary>How does "Ask anything" understand my question?</summary>
+      <p>The <b>Ask</b> tab uses a small AI language model that runs <b>entirely on your device</b>, inside your browser. It reads the <i>meaning</i> of your question and finds the verses closest to it — so everyday wording like <i>"how can I be a good parent?"</i> works, not just exact keywords. <b>Your question never leaves your device:</b> there is no server, no account, and nothing is sent anywhere. The model only chooses relevant verses — the verse text is always shown exactly from the verified data.</p></details>
+
+    <details><summary>Why does Smart search take a moment the first time?</summary>
+      <p>The very first time you use Smart search, the app downloads the language model once (about 30&nbsp;MB) and prepares all 6,236 verses for meaning-based search. You'll see a short progress bar. After that it's saved on your device — every search is instant and works fully offline. You can also switch <b>Smart search</b> off any time to use fast keyword matching instead.</p></details>
 
     <details><summary>Which translation is used?</summary>
       <p>The <b>Saheeh International</b> English translation, with the Uthmani Arabic text (Hafs narration). All 6,236 ayahs are included.</p></details>
@@ -118,7 +124,7 @@
       <p>No. This is a <b>reference and reflection tool</b> — it helps you find and read ayahs. It is not a religious authority and does not issue rulings. For religious guidance, please consult a qualified scholar.</p></details>
 
     <details><summary>How do I report a problem or suggest a verse?</summary>
-      <p>Please open an issue on the project's GitHub page (linked below). Corrections to the text are reviewed carefully against the source.</p></details>
+      <p>Please open an issue on the project's GitHub page (linked below). Corrections to the text are reviewed carefully against the source. For a <b>security or privacy concern</b>, please report it privately via the repository's Security tab rather than a public issue.</p></details>
   </section>
 
   <section class="panel" id="legal">
@@ -128,6 +134,7 @@
       <li><b>Translation attribution.</b> English translation: <b>Saheeh International</b>. Arabic: Uthmani script, Hafs narration. Please preserve this attribution in any derivative work.</li>
       <li><b>Not a religious authority.</b> This app is a reference tool, not a source of fatwa or religious rulings. Consult a qualified scholar for religious guidance.</li>
       <li><b>Provided "as is."</b> The software is provided without warranty of any kind. The creator is not liable for any claim or damages arising from its use. Users are responsible for verifying any content before relying on it.</li>
+      <li><b>Your privacy.</b> The app runs entirely on your device. No accounts, no ads, no tracking. Your questions and reading are never sent to any server — the "Ask" model runs locally in your browser.</li>
     </ul>
     <p class="copyright">© 2026 Mitchum Mohamed · MIT License · <a href="https://github.com/MitchumM-AI/quran-assistant">Source &amp; issues on GitHub</a></p>
   </section>
