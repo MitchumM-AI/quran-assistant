@@ -1,13 +1,14 @@
 /* Quran Assistant service worker — offline-first.
  * Bump CACHE when any core file changes so clients update.
  */
-const CACHE = 'quran-assistant-v1';
+const CACHE = 'quran-assistant-v2';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
+  './concepts.json',
   './data/quran.json'
 ];
 

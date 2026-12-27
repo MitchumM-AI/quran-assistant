@@ -6,8 +6,10 @@
 'use strict';
 
 let DATA = [];          // all ayah records
+let BY_REF = {};        // "s:a" -> ayah
 let BY_SURAH = {};      // surah_number -> [ayahs]
 let SURAHS = [];        // [{num,name,arabic,meaning,type,count}]
+let CONCEPTS = {};      // topic -> {match:[...], refs:[...]}
 let READY = false;
 
 const $ = (id) => document.getElementById(id);
@@ -56,7 +58,82 @@ async function load(){
     return { num:+n, name:f.surah, arabic:f.surah_arabic, meaning:f.surah_meaning,
              type:f.revelation_type, count:list.length };
   }).sort((a,b)=>a.num-b.num);
+  BY_REF = {};
+  for (const a of DATA) BY_REF[a.surah_number+':'+a.ayah_number] = a;
+  try {
+    const r = await fetch('concepts.json');
+    CONCEPTS = await r.json();
+  } catch(e){ CONCEPTS = {}; }
   READY = true;
+}
+
+/* ---------------- ASK (concept matching) ----------------
+ * The matching here only chooses WHICH verse references are relevant to the
+ * user's situation. The verse TEXT is always rendered from the data (BY_REF),
+ * never generated. This mirrors the on-device RAG design: a small model picks
+ * references, the app renders scripture verbatim.
+ */
+function scoreConcept(q, concept){
+  const words = q.toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  let score = 0;
+  for (const phrase of concept.match){
+    const p = phrase.toLowerCase();
+    if (q.toLowerCase().includes(p)) score += (p.includes(' ') ? 3 : 2); // phrase > word
+    else {
+      // partial word overlap (e.g. "stressed" vs "stress")
+      for (const w of words){
+        if (w.length>3 && (p.startsWith(w) || w.startsWith(p))) { score += 1; break; }
+      }
+    }
+  }
+  return score;
+}
+
+function runAsk(q){
+  const box = $('ask-results'), meta = $('ask-meta');
+  q = (q||'').trim();
+  if (!q){ box.innerHTML=''; meta.textContent=''; return; }
+
+  // rank concepts
+  const ranked = Object.entries(CONCEPTS)
+    .map(([name,c]) => ({ name, c, s: scoreConcept(q, c) }))
+    .filter(x => x.s > 0)
+    .sort((a,b)=>b.s-a.s);
+
+  box.innerHTML='';
+  if (!ranked.length){
+    meta.textContent = 'No matching theme found.';
+    box.innerHTML = '<p class="empty">Couldn\'t match that to a theme yet. Try words like <b>stressed</b>, <b>grateful</b>, <b>grief</b>, <b>guidance</b> — or use <b>Search</b> for a specific word.</p>';
+    return;
+  }
+
+  const top = ranked.slice(0, 2); // best 1–2 themes
+  meta.textContent = 'Theme' + (top.length>1?'s':'') + ': ' + top.map(t=>t.name).join(' · ');
+
+  // gather unique refs in order, cap at ~6
+  const seen = new Set(); const refs = [];
+  for (const t of top){
+    for (const r of t.c.refs){ if (!seen.has(r)){ seen.add(r); refs.push(r); } }
+  }
+  const frag = document.createDocumentFragment();
+  refs.slice(0, 6).forEach(r => {
+    const a = BY_REF[r];
+    if (a) frag.appendChild(verseCard(a));
+  });
+  box.appendChild(frag);
+}
+
+function renderAskChips(){
+  const box = $('ask-chips');
+  if (!box) return;
+  const examples = ['I feel stressed at work','I lost someone close','I want to be grateful','I feel lost and unsure','Money worries','I was treated unfairly'];
+  box.innerHTML='';
+  examples.forEach(ex => {
+    const b = document.createElement('button');
+    b.className='chip'; b.textContent=ex;
+    b.onclick = ()=>{ $('ask-input').value = ex; runAsk(ex); };
+    box.appendChild(b);
+  });
 }
 
 /* ---------------- SEARCH ---------------- */
@@ -165,6 +242,9 @@ function showView(v){
 function wire(){
   document.querySelectorAll('.tab').forEach(t => t.onclick = ()=>showView(t.dataset.view));
 
+  $('ask-btn').onclick = ()=>runAsk($('ask-input').value);
+  $('ask-input').addEventListener('keydown', e => { if (e.key==='Enter') runAsk(e.target.value); });
+
   let tmr;
   $('search-input').addEventListener('input', e => {
     clearTimeout(tmr); const v=e.target.value;
@@ -186,11 +266,13 @@ function wire(){
 
 (async function init(){
   wire();
-  $('search-results').innerHTML = '<p class="empty">Loading the Quran…</p>';
+  $('ask-results').innerHTML = '<p class="empty">Loading the Quran…</p>';
   try{
     await load();
+    renderAskChips();
+    $('ask-results').innerHTML = '<p class="empty">Describe a situation above, or tap an example, to find relevant ayahs.</p>';
     $('search-results').innerHTML = '<p class="empty">Search '+DATA.length+' ayahs by any word in the translation.</p>';
   }catch(e){
-    $('search-results').innerHTML = '<p class="empty">Could not load the data file.</p>';
+    $('ask-results').innerHTML = '<p class="empty">Could not load the data file.</p>';
   }
 })();
