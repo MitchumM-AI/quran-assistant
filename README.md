@@ -42,21 +42,40 @@ pulled straight from the data file, exactly as the source has them.
 ### Smart search — how "Ask anything" works
 
 The **Ask** tab understands the *meaning* of a question, not just keywords. A small
-sentence-embedding model (`all-MiniLM-L6-v2`, ~30 MB, ONNX) runs **entirely in your
-browser** via [Transformers.js](https://github.com/huggingface/transformers.js):
+sentence-embedding model (`all-MiniLM-L6-v2`, ~23 MB, ONNX) runs **entirely on your
+device**, in the browser, via [Transformers.js](https://github.com/huggingface/transformers.js):
 
-- **Private by design** — your question never leaves your device. No server, no API, no tracking.
-- **Offline after first use** — the model downloads once and is cached; the verse index is
-  built once (all 6,236 verses) and stored in your browser (IndexedDB). Every search after
+- **Private by design** — your question is turned into numbers and matched *locally*. It
+  **never leaves your device**. No server, no API, no account, no tracking. No one can see
+  what you ask.
+- **Self-contained** — the AI engine (library + runtime + model) is served from the app
+  itself (`docs/vendor/`), not a third-party CDN. There are no cross-origin requests, so it
+  works on strict/privacy-hardened browsers and locked-down networks.
+- **Offline after first use** — everything downloads once and is cached; the verse index is
+  built once (all 6,236 verses) and stored on your device (IndexedDB). Every search after
   that is instant and works with no connection.
-- **First run** — the first time you open Ask with Smart search on, you'll see a one-time
-  "downloading model / preparing verses" progress bar (roughly 30–90s on a phone). Keyword
-  results show immediately in the meantime, then upgrade to meaning-based results.
+- **First run** — the first time you turn Smart search on, a progress panel shows a one-time
+  setup (loading the model, then preparing all 6,236 verses). Keyword results show immediately
+  in the meantime, then upgrade to meaning-based results.
 - **Toggle** — a **Smart search** switch (on by default) lets you fall back to instant
   keyword-theme matching any time.
 
 **The model only ranks *which* verses are relevant — it never writes verse text.** Arabic
 and translation are always rendered verbatim from `data/quran.json`.
+
+### What installs on your device, and your privacy
+
+When you add the app to your home screen (or just use it in a browser), everything lives
+**on your device**:
+
+- the app itself (a few small files) and the complete verse dataset,
+- and — once you use Smart search — the embedding model and runtime, cached locally.
+
+There is **no backend**. Nothing you type, search, or read is ever sent anywhere. There are
+no accounts, no ads, no analytics, no tracking of any kind. The app works fully offline. The
+only network activity is downloading the app's own files from this site the first time; after
+that it can run with no connection at all. Built with privacy and security as a first
+principle, by a cybersecurity professional.
 
 > Built as *sadaqah jariyah* (ongoing charity). Contributions are welcome.
 
@@ -92,9 +111,14 @@ quran-assistant/
 │   ├── concepts.json       # keyword theme → verse-reference map (instant fallback)
 │   ├── sw.js               # service worker (offline)
 │   ├── manifest.webmanifest
+│   ├── vendor/             # SELF-HOSTED AI engine — do not delete
+│   │   ├── transformers.web.min.js        # Transformers.js library
+│   │   ├── ort-wasm-*.wasm/.mjs           # ONNX runtime (WASM)
+│   │   └── models/Xenova/all-MiniLM-L6-v2 # the embedding model (config, tokenizer, ONNX)
 │   └── data/quran.json     # app's copy of the dataset
 ├── scripts/
 │   ├── build_json.py       # Rebuilds quran.json from the source chunks
+│   ├── fetch_model.ps1     # One-time: download the model files into docs/vendor/models
 │   ├── gen_embeddings.py   # (optional) precompute verse embeddings offline
 │   └── verify_counts.py    # Verifies ayah counts against the canonical Hafs structure
 ├── quran-tool.py           # Reference lookup tool (loads from quran.json)
