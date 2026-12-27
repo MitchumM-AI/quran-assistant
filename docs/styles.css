@@ -29,10 +29,10 @@ body{
   font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   line-height:1.6; font-size:17px;
   background-image:
-    radial-gradient(circle at 20% 10%, rgba(21,122,96,0.05), transparent 45%),
-    radial-gradient(circle at 85% 90%, rgba(184,137,31,0.05), transparent 45%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23b8891f' stroke-opacity='0.08' stroke-width='1'><polygon points='60,8 70,32 96,32 75,50 84,78 60,62 36,78 45,50 24,32 50,32'/><circle cx='60' cy='46' r='10'/><polygon points='0,0 8,0 0,8'/><polygon points='120,0 112,0 120,8'/><polygon points='0,120 8,120 0,112'/><polygon points='120,120 112,120 120,112'/></g></svg>");
-  background-attachment:fixed;
+    radial-gradient(circle at 18% 8%, rgba(184,137,31,0.09), transparent 42%),
+    radial-gradient(circle at 85% 92%, rgba(201,162,39,0.08), transparent 42%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'><g fill='none' stroke='%23c9a227' stroke-opacity='0.11' stroke-width='1.1'><path d='M78 56a20 20 0 1 1-11.7-18.2A16.2 16.2 0 1 0 78 56z'/><polygon points='92,30 95,37 103,37.8 97,43 98.6,51 92,47 85.4,51 87,43 81,37.8 89,37'/></g></svg>");
+  background-attachment:fixed;background-size:140px 140px;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:18px 16px 48px}
@@ -43,16 +43,20 @@ body{
     linear-gradient(180deg, var(--green-800), var(--green-900));
   color:var(--ivory); padding-top:env(safe-area-inset-top);
   position:relative; overflow:hidden}
-.appbar::before{content:"";position:absolute;inset:0;opacity:.5;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><g fill='none' stroke='%23d4af37' stroke-opacity='0.14' stroke-width='1'><polygon points='40,6 47,22 64,22 50,34 56,52 40,41 24,52 30,34 16,22 33,22'/></g></svg>");
-  background-size:80px 80px}
+.appbar::before{content:"";position:absolute;inset:0;opacity:.6;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%23e0c158' stroke-opacity='0.16' stroke-width='1'><path d='M52 38a13 13 0 1 1-7.6-11.8A10.5 10.5 0 1 0 52 38z'/><polygon points='62,22 64,27 69.5,27.5 65.2,31 66.4,36.4 62,33.5 57.6,36.4 58.8,31 54.5,27.5 60,27'/></g></svg>");
+  background-size:88px 88px}
 .appbar-inner{position:relative;max-width:var(--maxw);margin:0 auto;
-  padding:18px 20px;display:flex;align-items:center;gap:14px}
-.star{color:var(--gold-400);flex:none;display:flex}
-.brand-wrap{display:flex;flex-direction:column}
+  padding:16px 20px;display:flex;align-items:center;gap:14px}
+.emblem{color:var(--gold-400);flex:none;display:flex;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.brand-wrap{display:flex;flex-direction:column;flex:1;min-width:0}
 .brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;font-weight:600;
   margin:0;letter-spacing:.3px;color:#fff;line-height:1.1}
 .tagline{font-size:12.5px;color:var(--gold-200);letter-spacing:.04em;margin-top:2px}
+.dua{flex:none;text-align:right;padding-left:12px;border-left:1px solid rgba(224,193,88,0.3)}
+.dua p{margin:0;font-family:"Scheherazade New","Amiri",serif;font-size:19px;color:var(--gold-400);line-height:1.3}
+.dua-en{display:block;font-size:10.5px;color:var(--gold-200);font-style:italic;letter-spacing:.02em;margin-top:1px}
+@media(max-width:480px){.dua p{font-size:16px}.dua-en{font-size:9.5px}.brand{font-size:23px}}
 .appbar-rule{position:relative;height:3px;
   background:linear-gradient(90deg,transparent,var(--gold-500),var(--gold-400),var(--gold-500),transparent)}
 
