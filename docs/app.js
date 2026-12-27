@@ -290,35 +290,102 @@ function showView(v){
   if (v==='surahs' && $('surah-reader').innerHTML==='' && $('surah-list').children.length===0) renderSurahList();
 }
 
-// Show one-time model download / indexing progress under the Ask box.
+// Prominent, always-alive status panel for the one-time model setup.
 function wireSemanticStatus(){
   if (!window.Semantic) return;
-  const bar = $('smart-status');
-  if (!bar) return;
+  const panel = $('smart-status');
+  if (!panel) return;
+  const elTitle = $('ss-title'), elMsg = $('ss-msg'), elPct = $('ss-pct'),
+        elFill = $('ss-fill'), elHint = $('ss-hint');
+
+  let heartbeat = null, startedAt = 0, lastActivity = 0, activePhase = '';
+
+  const show = ()=>{ panel.hidden = false; };
+  const setPct = (pct)=>{            // determinate
+    panel.classList.remove('indeterminate');
+    elFill.style.width = Math.max(2, Math.min(100, pct)) + '%';
+    elPct.textContent = Math.round(pct) + '%';
+  };
+  const setIndeterminate = ()=>{     // no % available — show motion
+    panel.classList.add('indeterminate');
+    elPct.textContent = '';
+  };
+
+  // A ticking "elapsed" line so it's obviously working even if a download
+  // callback goes quiet for a few seconds. Never looks frozen.
+  function startHeartbeat(baseMsg){
+    stopHeartbeat();
+    startedAt = Date.now(); lastActivity = Date.now();
+    heartbeat = setInterval(()=>{
+      const secs = Math.round((Date.now()-startedAt)/1000);
+      const quiet = (Date.now()-lastActivity) > 1500;
+      elMsg.textContent = baseMsg + ' · ' + secs + 's' + (quiet ? ' · still working…' : '');
+    }, 1000);
+  }
+  function stopHeartbeat(){ if (heartbeat){ clearInterval(heartbeat); heartbeat = null; } }
+
   Semantic.on((phase, d) => {
+    lastActivity = Date.now();
+    panel.classList.remove('done','error');
+
     switch(phase){
       case 'loading-lib':
-        bar.hidden = false; bar.textContent = 'Loading smart-search engine…'; break;
-      case 'loading-model':
-        bar.hidden = false;
-        bar.textContent = 'Downloading the language model (one time)… ' + (d.pct||0) + '%'; break;
-      case 'indexing':
-        bar.hidden = false;
-        bar.textContent = 'Preparing all 6,236 verses for meaning search… ' +
-          Math.round((d.done/d.total)*100) + '%'; break;
-      case 'ready':
-        bar.hidden = false;
-        bar.textContent = d.cached ? '' : 'Smart search ready — verses are now searchable by meaning.';
-        if (d.cached) bar.hidden = true;
-        else setTimeout(()=>{ bar.hidden = true; }, 4000);
+        show(); activePhase = phase;
+        elTitle.textContent = 'Starting Smart search';
+        setIndeterminate();
+        elHint.textContent = 'Loading the on-device engine. This happens once.';
+        startHeartbeat('Preparing the language engine');
         break;
+
+      case 'loading-model':
+        show(); activePhase = phase;
+        elTitle.textContent = 'Downloading the language model';
+        elHint.textContent = 'A one-time ~30 MB download. It is then saved on your device and works offline.';
+        if (d.pct && d.pct > 0){ setPct(d.pct); startHeartbeatMsg('Downloading'); }
+        else { setIndeterminate(); startHeartbeat('Downloading'); }
+        break;
+
+      case 'indexing': {
+        show(); activePhase = phase;
+        const pct = Math.round((d.done / d.total) * 100);
+        elTitle.textContent = 'Preparing all 6,236 verses';
+        elHint.textContent = 'Reading the meaning of every verse so your questions match instantly.';
+        setPct(pct);
+        startHeartbeatMsg(d.done.toLocaleString() + ' of ' + d.total.toLocaleString() + ' verses');
+        break;
+      }
+
+      case 'ready':
+        stopHeartbeat();
+        if (d.cached){ panel.hidden = true; break; }
+        show();
+        panel.classList.add('done');
+        panel.classList.remove('indeterminate');
+        elTitle.textContent = 'Smart search is ready';
+        elMsg.textContent = 'You can now ask anything in your own words.';
+        elPct.textContent = '';
+        elFill.style.width = '100%';
+        elHint.textContent = 'This was a one-time setup. From now on it is instant and works offline.';
+        setTimeout(()=>{ panel.hidden = true; }, 5000);
+        break;
+
       case 'error':
-        bar.hidden = false;
-        bar.textContent = 'Smart search unavailable — using keyword themes instead.';
-        setTimeout(()=>{ bar.hidden = true; }, 5000);
+        stopHeartbeat();
+        show();
+        panel.classList.add('error');
+        panel.classList.remove('indeterminate');
+        elTitle.textContent = 'Smart search unavailable';
+        elMsg.textContent = 'Using fast keyword matching instead.';
+        elPct.textContent = '';
+        elFill.style.width = '100%';
+        elHint.textContent = 'Check your connection and try again — the rest of the app still works offline.';
+        setTimeout(()=>{ panel.hidden = true; }, 6000);
         break;
     }
   });
+
+  // helper that keeps the current base message but refreshes the elapsed tick
+  function startHeartbeatMsg(baseMsg){ startHeartbeat(baseMsg); }
 }
 
 function wire(){
