@@ -378,8 +378,10 @@ function wireSemanticStatus(){
         elMsg.textContent = 'Using fast keyword matching instead.';
         elPct.textContent = '';
         elFill.style.width = '100%';
-        elHint.textContent = 'Check your connection and try again — the rest of the app still works offline.';
-        setTimeout(()=>{ panel.hidden = true; }, 6000);
+        elHint.textContent = (d && d.message)
+          ? (d.message + ' — the rest of the app still works offline.')
+          : 'Check your connection and try again — the rest of the app still works offline.';
+        setTimeout(()=>{ panel.hidden = true; }, 8000);
         break;
     }
   });

@@ -24,7 +24,6 @@
 
 const Semantic = (() => {
   const MODEL_ID   = 'Xenova/all-MiniLM-L6-v2'; // 384-dim, ONNX, q8
-  const CDN        = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6';
   const DB_NAME    = 'quran-semantic';
   const STORE      = 'vectors';
   const DIM        = 384;
@@ -70,21 +69,41 @@ const Semantic = (() => {
   }
 
   // ---- load Transformers.js and the model (lazy, cached by the browser) ----
+  // Try jsDelivr first, then unpkg, so a single CDN hiccup doesn't kill it.
+  const CDNS = [
+    'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6',
+    'https://unpkg.com/@huggingface/transformers@3.7.6'
+  ];
+  async function importLib(){
+    let lastErr;
+    for (const url of CDNS){
+      try { return await import(/* @vite-ignore */ url); }
+      catch(e){ lastErr = e; console.warn('[Smart search] CDN failed:', url, e && e.message); }
+    }
+    throw new Error('Could not load the search engine library (CDN blocked?): ' + (lastErr && lastErr.message || lastErr));
+  }
+
   async function loadModel(){
     if (extractor) return extractor;
     emit('loading-lib');
-    const { pipeline, env } = await import(/* @vite-ignore */ CDN);
+    const { pipeline, env } = await importLib();
     // allow remote model download (HF hub) + browser cache; no local models
-    env.allowLocalModels = false;
+    env.allowLocalModels  = false;
+    env.allowRemoteModels = true;
     emit('loading-model', { pct: 0 });
-    extractor = await pipeline('feature-extraction', MODEL_ID, {
-      quantized: true,
-      progress_callback: (p) => {
-        if (p && p.status === 'progress' && p.total){
-          emit('loading-model', { pct: Math.round((p.loaded / p.total) * 100), file: p.file });
+    try {
+      extractor = await pipeline('feature-extraction', MODEL_ID, {
+        quantized: true,
+        progress_callback: (p) => {
+          if (p && p.status === 'progress' && p.total){
+            emit('loading-model', { pct: Math.round((p.loaded / p.total) * 100), file: p.file });
+          }
         }
-      }
-    });
+      });
+    } catch(e){
+      console.error('[Smart search] model load failed:', e);
+      throw new Error('Could not download the language model: ' + (e && e.message || e));
+    }
     return extractor;
   }
 
@@ -168,7 +187,7 @@ const Semantic = (() => {
   // kick off model+index build; safe to call repeatedly
   let warming = null;
   function warm(data){
-    if (!warming) warming = buildIndex(data).catch(e => { emit('error', { message: String(e && e.message || e) }); throw e; });
+    if (!warming) warming = buildIndex(data).catch(e => { console.error('[Smart search] setup failed:', e); emit('error', { message: String(e && e.message || e) }); warming = null; throw e; });
     return warming;
   }
 
