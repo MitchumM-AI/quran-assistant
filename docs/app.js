@@ -435,8 +435,8 @@ function wire(){
   try{
     await load();
     renderAskChips();
-    $('ask-results').innerHTML = '<p class="empty">Describe a situation above, or tap an example, to find relevant ayahs.</p>';
-    $('search-results').innerHTML = '<p class="empty">Search '+DATA.length+' ayahs by any word in the translation.</p>';
+    $('ask-results').innerHTML = '<p class="empty hint">Type a question in your own words, or tap one of the examples above. You\'ll get the <b>ayahs most relevant</b> to what you asked.</p>';
+    $('search-results').innerHTML = '<p class="empty hint">Search all '+DATA.length.toLocaleString()+' ayahs by any word in the translation — e.g. <b>mercy</b>, <b>patience</b>, <b>orphans</b>.</p>';
     // Warm the semantic engine in the background so "Ask" is ready by meaning.
     // (Downloads a small model once, then caches it. Verse text is never generated.)
     if (SMART && window.Semantic){
