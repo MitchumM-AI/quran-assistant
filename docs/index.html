@@ -15,17 +15,23 @@
 <body>
 <header class="appbar">
   <div class="appbar-inner">
-    <span class="star" aria-hidden="true">
-      <svg viewBox="0 0 48 48" width="40" height="40">
-        <g fill="none" stroke="currentColor" stroke-width="1.2">
-          <polygon points="24,3 29,13 40,13 32,21 36,32 24,26 12,32 16,21 8,13 19,13"/>
-          <circle cx="24" cy="22" r="5"/>
-        </g>
+    <span class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 52 52" width="44" height="44">
+        <defs>
+          <path id="crescent" d="M38 26a16 16 0 1 1-9.4-14.6A13 13 0 1 0 38 26z"/>
+        </defs>
+        <use href="#crescent" fill="currentColor"/>
+        <polygon points="40,14 42.4,19.2 48,19.8 43.8,23.6 45,29.2 40,26.3 35,29.2 36.2,23.6 32,19.8 37.6,19.2"
+                 fill="currentColor"/>
       </svg>
     </span>
     <div class="brand-wrap">
       <h1 class="brand">Quran AI Assistant</h1>
-      <span class="tagline">Saheeh International · works offline</span>
+      <span class="tagline">Saheeh International</span>
+    </div>
+    <div class="dua" aria-label="Supplication">
+      <p lang="ar" dir="rtl">رَبَّنَا تَقَبَّلْ مِنَّا</p>
+      <span class="dua-en">Our Lord, accept it from us</span>
     </div>
   </div>
   <div class="appbar-rule" aria-hidden="true"></div>
