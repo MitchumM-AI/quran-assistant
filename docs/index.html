@@ -3,21 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f6e56">
+<meta name="theme-color" content="#0a4b3f">
 <title>Quran AI Assistant</title>
 <meta name="description" content="Free, offline Quran reference — exact Saheeh International translations, rendered directly from verified data.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="styles.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Cormorant+Garamond:wght@500;600&display=swap">
 </head>
 <body>
 <header class="appbar">
   <div class="appbar-inner">
-    <h1 class="brand">Quran AI Assistant</h1>
-    <span class="tagline">Saheeh International · offline</span>
+    <span class="star" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="40" height="40">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <polygon points="24,3 29,13 40,13 32,21 36,32 24,26 12,32 16,21 8,13 19,13"/>
+          <circle cx="24" cy="22" r="5"/>
+        </g>
+      </svg>
+    </span>
+    <div class="brand-wrap">
+      <h1 class="brand">Quran AI Assistant</h1>
+      <span class="tagline">Saheeh International · works offline</span>
+    </div>
   </div>
+  <div class="appbar-rule" aria-hidden="true"></div>
 </header>
 
 <nav class="tabs" role="tablist">
