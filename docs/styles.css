@@ -106,9 +106,74 @@ input:focus{outline:none;border-color:var(--gold-500);
   background:linear-gradient(180deg,var(--green-700),var(--green-800));border-color:var(--gold-500)}
 .smart-switch input:checked + span::after{transform:translateX(15px)}
 .smart-switch input:focus-visible + span::before{outline:2px solid var(--gold-500);outline-offset:2px}
-.smart-status{font-size:12.5px;color:var(--accent-deep);margin:0 2px 12px;
-  padding:8px 12px;border-radius:10px;border:1px solid var(--line-strong);
-  background:color-mix(in srgb, var(--gold-200) 22%, var(--ivory-2));font-weight:600}
+/* Smart-search status panel — prominent, clearly "alive", never frozen */
+.smart-status{
+  margin:6px 2px 16px;padding:15px 16px;border-radius:14px;
+  border:1.5px solid var(--gold-500);
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--green-700) 14%, var(--surface)),
+      color-mix(in srgb, var(--green-800) 10%, var(--surface)));
+  box-shadow:0 4px 18px rgba(7,59,50,.14), 0 0 0 4px color-mix(in srgb, var(--gold-200) 26%, transparent);
+  color:var(--ink);
+}
+.smart-status .ss-top{display:flex;align-items:center;gap:12px}
+.smart-status .ss-text{flex:1 1 auto;min-width:0}
+.smart-status .ss-title{font-weight:700;font-size:15px;color:var(--accent-deep);letter-spacing:.01em}
+:root:not([data-theme="light"]) .smart-status .ss-title{color:var(--gold-400)}
+.smart-status .ss-msg{font-size:13px;color:var(--ink-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smart-status .ss-pct{flex:none;font-weight:800;font-size:17px;color:var(--gold-600);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+:root:not([data-theme="light"]) .smart-status .ss-pct{color:var(--gold-400)}
+
+/* the "it's working" spinner — a rotating gold ring */
+.smart-status .ss-spinner{
+  flex:none;width:26px;height:26px;border-radius:50%;
+  border:3px solid color-mix(in srgb, var(--gold-500) 30%, transparent);
+  border-top-color:var(--gold-500);
+  animation:ss-spin .8s linear infinite;
+}
+@keyframes ss-spin{to{transform:rotate(360deg)}}
+
+/* progress track + fill (determinate) */
+.smart-status .ss-track{
+  position:relative;margin-top:13px;height:12px;border-radius:100px;overflow:hidden;
+  background:color-mix(in srgb, var(--green-900) 16%, var(--ivory-2));
+  border:1px solid var(--line-strong);
+}
+.smart-status .ss-fill{
+  height:100%;width:0%;border-radius:100px;
+  background:linear-gradient(90deg,var(--gold-600),var(--gold-400),var(--gold-500));
+  background-size:200% 100%;
+  box-shadow:0 0 10px color-mix(in srgb, var(--gold-500) 55%, transparent);
+  transition:width .35s ease;
+  animation:ss-sheen 1.4s linear infinite;
+}
+@keyframes ss-sheen{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* indeterminate mode — a travelling bar for phases with no % (so it never looks stuck) */
+.smart-status.indeterminate .ss-fill{
+  width:40% !important;
+  animation:ss-indef 1.25s ease-in-out infinite, ss-sheen 1.4s linear infinite;
+}
+@keyframes ss-indef{
+  0%{transform:translateX(-120%)}
+  100%{transform:translateX(320%)}
+}
+.smart-status .ss-hint{margin-top:10px;font-size:12px;color:var(--ink-3);font-style:italic}
+
+/* done + error variants */
+.smart-status.done{border-color:var(--green-600)}
+.smart-status.done .ss-spinner{
+  border-color:var(--green-600);border-top-color:var(--green-600);animation:none;
+  background:var(--green-700);position:relative;
+}
+.smart-status.done .ss-spinner::after{
+  content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:15px;font-weight:700;
+}
+.smart-status.done .ss-fill{width:100% !important;animation:none;background:var(--green-600);box-shadow:none}
+.smart-status.error{border-color:#c0603a}
+.smart-status.error .ss-spinner{animation:none;border-color:#c0603a;border-top-color:#c0603a}
 
 .ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .ask-chips .chip{background:var(--ivory-2);border:1px solid var(--line-strong);border-radius:100px;
