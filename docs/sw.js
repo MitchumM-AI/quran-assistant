@@ -1,35 +1,53 @@
-/* Quran Assistant service worker — offline-first.
- * Bump CACHE when any core file changes so clients update.
+/* Quran Assistant service worker — offline-capable, auto-updating.
+ *
+ * Strategy:
+ *  - App shell (html/css/js/json concepts): NETWORK-FIRST — always try fresh,
+ *    fall back to cache when offline. This means updates appear on next load.
+ *  - Big immutable data (quran.json): CACHE-FIRST — never changes, serve fast.
+ * Bump CACHE on any core-file change.
  */
-const CACHE = 'quran-assistant-v2';
+const CACHE = 'quran-assistant-v3';
 const ASSETS = [
-  './',
-  './index.html',
-  './styles.css',
-  './app.js',
-  './manifest.webmanifest',
-  './concepts.json',
-  './data/quran.json'
+  './', './index.html', './styles.css', './app.js',
+  './manifest.webmanifest', './concepts.json', './data/quran.json'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
-      .then(()=>self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
+function isData(url) { return url.pathname.endsWith('/data/quran.json'); }
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+
+  // Cache-first for the large immutable dataset.
+  if (isData(url)) {
+    e.respondWith(
+      caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return res;
+      }))
+    );
+    return;
+  }
+
+  // Network-first for everything else (the app shell) so updates roll out.
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+    fetch(e.request).then(res => {
       const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
+      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
       return res;
-    }).catch(()=> caches.match('./index.html')))
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
   );
 });
