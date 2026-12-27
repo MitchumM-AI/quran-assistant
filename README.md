@@ -18,12 +18,12 @@ Once installed it opens like any app, fully offline. No account, no ads, no trac
 
 ## How to use it
 
-| Tab | What it does |
-|-----|--------------|
-| **Ask** | Ask anything in your own words — *"How can I be a good parent?"*, *"Dealing with a difficult boss"*, *"I feel anxious about the future"* — and it finds relevant ayahs **by meaning**, using an AI model that runs entirely on your device. |
-| **Search** | Find any word in the English translation (e.g. *mercy*, *patience*). |
-| **Look up** | Jump to a verse by reference — `2:255`, `Al-Baqarah 153`, `1:1`. |
-| **Surahs** | Browse all 114 surahs and read any one in full. |
+|      Tab      | What it does |
+|:-------------:|--------------|
+|   **Ask**     | Ask anything in your own words — *"How can I be a good parent?"*, *"Dealing with a difficult boss"*, *"I feel anxious about the future"* — and it finds relevant ayahs **by meaning**, using an AI model that runs entirely on your device. |
+|  **Search**   | Find any word in the English translation (e.g. *mercy*, *patience*). |
+| **Look&nbsp;up** | Jump to a verse by reference — `2:255`, `Al-Baqarah 153`, `1:1`. |
+|  **Surahs**   | Browse all 114 surahs and read any one in full. |
 
 Every verse shown is marked *"Rendered verbatim"* — the Arabic and the translation are
 pulled straight from the data file, exactly as the source has them.
