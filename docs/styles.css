@@ -71,3 +71,9 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:3px
   font-size:13px;border-top:1px solid var(--line)}
 .foot p{margin:4px 0}
 .foot .src{color:var(--ink3)}
+
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.ask-chips .chip{background:var(--surface);border:1px solid var(--line);border-radius:100px;
+  padding:8px 13px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer}
+.ask-chips .chip:active{transform:scale(.98)}
+.ask-chips .chip:hover{border-color:var(--accent2);color:var(--accent)}
