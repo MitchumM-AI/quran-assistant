@@ -144,3 +144,58 @@ mark{background:color-mix(in srgb, var(--gold-200) 55%, transparent);color:inher
   background:linear-gradient(90deg,transparent,var(--gold-500),transparent)}
 .foot p{margin:5px 0}
 .foot .src{color:var(--ink-3)}
+
+/* ===== bismillah ===== */
+.bismillah{position:relative;margin:0;padding:12px 16px 14px;text-align:center;
+  font-family:"Scheherazade New","Amiri",serif;font-size:21px;color:var(--gold-400);
+  background:linear-gradient(180deg,var(--green-900),color-mix(in srgb,var(--green-900) 60%, transparent));
+  letter-spacing:.5px}
+
+/* ===== surah card arabic name ===== */
+.nm-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:3px}
+.nm-ar{font-family:"Scheherazade New","Amiri",serif;font-size:19px;color:var(--gold-600);
+  flex:none;line-height:1}
+
+/* ===== footer panels ===== */
+.foot{max-width:var(--maxw);margin:0 auto;padding:10px 16px 56px;color:var(--ink-2);
+  font-size:15px;text-align:left;position:relative;line-height:1.7}
+.panel{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);
+  padding:22px 22px 20px;margin:0 0 16px;box-shadow:0 1px 2px rgba(7,59,50,0.05)}
+.panel-head{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:14px}
+.panel-head h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;
+  margin:0;color:var(--accent-deep);white-space:nowrap}
+.ornament{flex:1;height:1px;max-width:90px;
+  background:linear-gradient(90deg,transparent,var(--gold-500))}
+.panel-head .ornament:last-child{background:linear-gradient(90deg,var(--gold-500),transparent)}
+.panel p{margin:0 0 12px}
+.panel p:last-child{margin-bottom:0}
+.mission{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-style:italic;
+  color:var(--ink);line-height:1.55}
+.by{font-size:14px;color:var(--ink-3);margin-top:6px}
+.panel b{color:var(--accent-deep);font-weight:700}
+
+/* FAQ accordion */
+#faq details{border-top:1px solid var(--line);padding:2px 0}
+#faq details:first-of-type{border-top:0}
+#faq summary{cursor:pointer;list-style:none;padding:13px 28px 13px 2px;position:relative;
+  font-weight:600;color:var(--ink);font-size:15.5px}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"";position:absolute;right:4px;top:50%;width:9px;height:9px;
+  margin-top:-6px;border-right:2px solid var(--gold-600);border-bottom:2px solid var(--gold-600);
+  transform:rotate(45deg);transition:transform .2s}
+#faq details[open] summary::after{transform:rotate(-135deg)}
+#faq details p{padding:0 2px 14px;color:var(--ink-2);font-size:15px}
+
+/* legal list */
+ul.legal{list-style:none;margin:0 0 14px;padding:0}
+ul.legal li{position:relative;padding:9px 0 9px 22px;border-bottom:1px solid var(--line);font-size:14.5px}
+ul.legal li:last-child{border-bottom:0}
+ul.legal li::before{content:"";position:absolute;left:2px;top:15px;width:8px;height:8px;
+  background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b8891f'><polygon points='12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9'/></svg>")}
+.copyright{font-size:13px;color:var(--ink-3);text-align:center;margin-top:4px}
+.copyright a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+
+.foot-rule{height:2px;max-width:90px;margin:26px auto 16px;
+  background:linear-gradient(90deg,transparent,var(--gold-500),transparent)}
+.verbatim-note{text-align:center;font-size:13px;color:var(--ink-3);margin:0 0 5px}
+.foot .src{text-align:center;font-size:13px;color:var(--ink-3);margin:0}
