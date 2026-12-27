@@ -11,7 +11,6 @@
    "too much",
    "can't cope",
    "exhausted",
-   "tired of",
    "drained"
   ],
   "refs": [
@@ -157,8 +156,7 @@
    "mistake",
    "wrong",
    "ashamed",
-   "tawbah",
-   "mercy"
+   "tawbah"
   ],
   "refs": [
    "39:53",
@@ -191,8 +189,8 @@
    "2:2",
    "2:186",
    "65:2",
-   "65:3",
-   "47:17"
+   "47:17",
+   "64:11"
   ]
  },
  "hope & not despairing": {
@@ -203,7 +201,6 @@
    "give up",
    "no way out",
    "dark",
-   "depressed",
    "nothing left",
    "can't go on"
   ],
@@ -226,7 +223,6 @@
    "frustrated",
    "control myself",
    "restraint",
-   "patience with people",
    "hold back"
   ],
   "refs": [
@@ -247,9 +243,7 @@
    "poor",
    "income",
    "job",
-   "work",
    "sustenance",
-   "財",
    "can't afford",
    "bills",
    "debt",
@@ -286,6 +280,334 @@
    "4:148",
    "2:194",
    "28:5"
+  ]
+ },
+ "parenting & raising children": {
+  "match": [
+   "parent",
+   "parenting",
+   "mother",
+   "father",
+   "mom",
+   "dad",
+   "raise",
+   "raising",
+   "children",
+   "child",
+   "kids",
+   "son",
+   "daughter",
+   "family",
+   "upbringing",
+   "good parent",
+   "best mother",
+   "best father"
+  ],
+  "refs": [
+   "25:74",
+   "66:6",
+   "31:13",
+   "31:17",
+   "31:14",
+   "2:233",
+   "46:15"
+  ]
+ },
+ "kindness to parents": {
+  "match": [
+   "my parents",
+   "honor parents",
+   "elderly parent",
+   "aging parent",
+   "respect parents",
+   "be good to my mother",
+   "be good to my father",
+   "care for parents"
+  ],
+  "refs": [
+   "17:23",
+   "17:24",
+   "31:14",
+   "46:15",
+   "29:8",
+   "19:14"
+  ]
+ },
+ "marriage & spouse": {
+  "match": [
+   "marriage",
+   "married",
+   "spouse",
+   "husband",
+   "wife",
+   "partner",
+   "love",
+   "relationship",
+   "getting married",
+   "my marriage",
+   "nikah"
+  ],
+  "refs": [
+   "30:21",
+   "25:74",
+   "2:187",
+   "4:19",
+   "7:189",
+   "30:21"
+  ]
+ },
+ "knowledge & seeking understanding": {
+  "match": [
+   "knowledge",
+   "learn",
+   "learning",
+   "study",
+   "understand",
+   "wisdom",
+   "ignorance",
+   "seek knowledge",
+   "education",
+   "ilm",
+   "teach"
+  ],
+  "refs": [
+   "20:114",
+   "39:9",
+   "58:11",
+   "96:1",
+   "96:4",
+   "96:5",
+   "35:28"
+  ]
+ },
+ "illness & seeking healing": {
+  "match": [
+   "sick",
+   "illness",
+   "ill",
+   "disease",
+   "healing",
+   "heal",
+   "pain",
+   "suffering illness",
+   "unwell",
+   "cure",
+   "recovery",
+   "health"
+  ],
+  "refs": [
+   "26:80",
+   "17:82",
+   "10:57",
+   "2:286",
+   "21:83",
+   "41:44"
+  ]
+ },
+ "death & the hereafter": {
+  "match": [
+   "death",
+   "dying",
+   "die",
+   "afterlife",
+   "hereafter",
+   "grave",
+   "akhirah",
+   "what happens after",
+   "end of life",
+   "mortality",
+   "judgment day"
+  ],
+  "refs": [
+   "3:185",
+   "2:156",
+   "21:35",
+   "67:2",
+   "3:145",
+   "29:57",
+   "39:30"
+  ]
+ },
+ "loneliness": {
+  "match": [
+   "lonely",
+   "loneliness",
+   "alone",
+   "isolated",
+   "no one",
+   "abandoned",
+   "nobody cares",
+   "by myself",
+   "no friends"
+  ],
+  "refs": [
+   "50:16",
+   "2:186",
+   "93:3",
+   "94:1",
+   "11:115",
+   "9:40"
+  ]
+ },
+ "pride & humility": {
+  "match": [
+   "pride",
+   "arrogance",
+   "arrogant",
+   "humble",
+   "humility",
+   "ego",
+   "boastful",
+   "show off",
+   "conceited"
+  ],
+  "refs": [
+   "31:18",
+   "31:19",
+   "17:37",
+   "28:83",
+   "25:63",
+   "57:23",
+   "16:23"
+  ]
+ },
+ "worship & drawing near to God": {
+  "match": [
+   "worship",
+   "pray",
+   "prayer",
+   "salah",
+   "closer to allah",
+   "closer to god",
+   "devotion",
+   "ibadah",
+   "remember allah",
+   "dhikr",
+   "connect with god"
+  ],
+  "refs": [
+   "2:153",
+   "29:45",
+   "20:14",
+   "13:28",
+   "2:186",
+   "51:56",
+   "87:14"
+  ]
+ },
+ "jealousy & envy": {
+  "match": [
+   "jealous",
+   "jealousy",
+   "envy",
+   "envious",
+   "hasad",
+   "resent",
+   "others have",
+   "compare myself"
+  ],
+  "refs": [
+   "4:32",
+   "113:5",
+   "2:109",
+   "20:131",
+   "15:88",
+   "28:79",
+   "28:80"
+  ]
+ },
+ "temptation & staying steadfast": {
+  "match": [
+   "temptation",
+   "tempted",
+   "desire",
+   "lust",
+   "shaytan",
+   "satan",
+   "whisper",
+   "sin struggle",
+   "bad habit",
+   "addiction",
+   "resist"
+  ],
+  "refs": [
+   "12:53",
+   "114:4",
+   "114:5",
+   "2:268",
+   "7:201",
+   "23:97",
+   "41:36"
+  ]
+ },
+ "justice & good character": {
+  "match": [
+   "justice",
+   "just",
+   "honest",
+   "honesty",
+   "truthful",
+   "character",
+   "akhlaq",
+   "good person",
+   "integrity",
+   "fairness",
+   "trustworthy"
+  ],
+  "refs": [
+   "4:135",
+   "16:90",
+   "5:8",
+   "2:177",
+   "49:13",
+   "33:70",
+   "25:63"
+  ]
+ },
+ "charity & helping others": {
+  "match": [
+   "charity",
+   "give",
+   "giving",
+   "sadaqah",
+   "zakat",
+   "help others",
+   "generous",
+   "generosity",
+   "donate",
+   "poor people",
+   "needy"
+  ],
+  "refs": [
+   "2:261",
+   "2:274",
+   "2:177",
+   "64:16",
+   "57:18",
+   "2:267",
+   "92:18"
+  ]
+ },
+ "seeking relief & ease": {
+  "match": [
+   "relief",
+   "ease",
+   "way out",
+   "solution",
+   "stuck",
+   "trapped",
+   "breakthrough",
+   "things get better",
+   "end of tunnel"
+  ],
+  "refs": [
+   "65:2",
+   "65:3",
+   "65:7",
+   "94:5",
+   "94:6",
+   "93:5",
+   "2:214"
   ]
  }
 }
