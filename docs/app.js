@@ -39,6 +39,7 @@ function verseCard(a, highlight){
   div.innerHTML =
     '<span class="ref" data-ref="'+esc(a.surah_number+':'+a.ayah_number)+'">'+ref+'</span>'+
     '<p class="ar">'+ar+'</p>'+
+    '<div class="divider"></div>'+
     '<p class="tr">'+tr+'</p>'+
     '<div class="sm"><span class="dot"></span>Rendered verbatim · Saheeh International</div>';
   return div;
