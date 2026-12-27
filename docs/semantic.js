@@ -1,0 +1,184 @@
+/* Quran Assistant — Semantic "Ask anything" engine
+ * =================================================================
+ * ACCURACY RULE (unchanged): verse TEXT is ALWAYS rendered verbatim
+ * from quran.json by the app. This file NEVER produces, rewrites, or
+ * paraphrases scripture. Its ONLY job is to decide, by meaning, WHICH
+ * verse references best match the user's question. It outputs a ranked
+ * list of "surah:ayah" references and a score — nothing else.
+ * =================================================================
+ *
+ * HOW IT WORKS (on-device, private, offline after first load):
+ *  1. A small sentence-embedding model (all-MiniLM-L6-v2, ONNX, ~30MB)
+ *     runs entirely in the browser via Transformers.js. No server, no
+ *     API, no data ever leaves the device.
+ *  2. On first use it embeds every verse once (translation + surah
+ *     context) and caches the vectors in IndexedDB. ~20-40s one time.
+ *  3. Each question is embedded the same way; cosine similarity ranks
+ *     all 6,236 verses by meaning. The app renders the top refs verbatim.
+ *
+ * The SAME in-browser model embeds both verses and questions, so the
+ * vectors are guaranteed to live in one space — no pre-computed file,
+ * no version-mismatch risk.
+ */
+'use strict';
+
+const Semantic = (() => {
+  const MODEL_ID   = 'Xenova/all-MiniLM-L6-v2'; // 384-dim, ONNX, q8
+  const CDN        = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6';
+  const DB_NAME    = 'quran-semantic';
+  const STORE      = 'vectors';
+  const DIM        = 384;
+
+  let extractor = null;        // the embedding pipeline
+  let matrix    = null;        // Float32Array, count*DIM, L2-normalized
+  let refs      = null;        // ["s:a", ...] aligned to matrix rows
+  let count     = 0;
+  let state     = 'idle';      // idle | loading-lib | loading-model | indexing | ready | error
+  let listeners = [];
+
+  const on = (fn) => { listeners.push(fn); return () => { listeners = listeners.filter(x=>x!==fn); }; };
+  const emit = (phase, detail) => { state = phase; listeners.forEach(fn => { try { fn(phase, detail||{}); } catch(e){} }); };
+
+  // ---- IndexedDB (cache the verse vectors so first-run cost is paid once) ----
+  function idb(){
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+      r.onsuccess = () => res(r.result);
+      r.onerror   = () => rej(r.onerror);
+    });
+  }
+  async function idbGet(key){
+    try {
+      const db = await idb();
+      return await new Promise((res) => {
+        const t = db.transaction(STORE,'readonly').objectStore(STORE).get(key);
+        t.onsuccess = () => res(t.result || null);
+        t.onerror   = () => res(null);
+      });
+    } catch(e){ return null; }
+  }
+  async function idbSet(key, val){
+    try {
+      const db = await idb();
+      return await new Promise((res) => {
+        const t = db.transaction(STORE,'readwrite').objectStore(STORE).put(val, key);
+        t.onsuccess = () => res(true);
+        t.onerror   = () => res(false);
+      });
+    } catch(e){ return false; }
+  }
+
+  // ---- load Transformers.js and the model (lazy, cached by the browser) ----
+  async function loadModel(){
+    if (extractor) return extractor;
+    emit('loading-lib');
+    const { pipeline, env } = await import(/* @vite-ignore */ CDN);
+    // allow remote model download (HF hub) + browser cache; no local models
+    env.allowLocalModels = false;
+    emit('loading-model', { pct: 0 });
+    extractor = await pipeline('feature-extraction', MODEL_ID, {
+      quantized: true,
+      progress_callback: (p) => {
+        if (p && p.status === 'progress' && p.total){
+          emit('loading-model', { pct: Math.round((p.loaded / p.total) * 100), file: p.file });
+        }
+      }
+    });
+    return extractor;
+  }
+
+  // embed an array of strings -> Float32Array rows (mean-pooled, normalized)
+  async function embed(texts){
+    const out = await extractor(texts, { pooling: 'mean', normalize: true });
+    // out.data is a flat Float32Array of [n*DIM]; out.dims = [n, DIM]
+    return { data: out.data, n: out.dims[0] };
+  }
+
+  // ---- build the verse index (once) ----
+  // `data` is the full quran.json array (already loaded by app.js).
+  async function buildIndex(data){
+    count = data.length;
+    refs  = data.map(a => a.surah_number + ':' + a.ayah_number);
+    const cacheKey = 'minilm-' + MODEL_ID + '-' + count;
+
+    // try cache first
+    const cached = await idbGet(cacheKey);
+    if (cached && cached.count === count && cached.dim === DIM && cached.buf){
+      // stored as int8; dequantize to float32
+      const q = new Int8Array(cached.buf);
+      matrix = new Float32Array(q.length);
+      for (let i=0;i<q.length;i++) matrix[i] = q[i] / 127;
+      emit('ready', { cached: true, count });
+      return;
+    }
+
+    // need the model to embed
+    await loadModel();
+    emit('indexing', { done: 0, total: count });
+
+    matrix = new Float32Array(count * DIM);
+    const BATCH = 64;
+    let row = 0;
+    for (let i=0; i<count; i += BATCH){
+      const slice = data.slice(i, i+BATCH);
+      // EMBEDDING INPUT ONLY — never shown to the user:
+      const texts = slice.map(a => a.surah + ' (' + a.surah_meaning + '). ' + a.translation);
+      const { data: vec, n } = await embed(texts);
+      matrix.set(vec.subarray(0, n*DIM), row*DIM);
+      row += n;
+      emit('indexing', { done: Math.min(i+BATCH, count), total: count });
+      // yield to the UI thread so the progress bar paints
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    // quantize to int8 and cache
+    try {
+      const q = new Int8Array(matrix.length);
+      for (let i=0;i<matrix.length;i++){
+        let v = Math.round(matrix[i] * 127);
+        q[i] = v > 127 ? 127 : v < -127 ? -127 : v;
+      }
+      await idbSet(cacheKey, { count, dim: DIM, buf: q.buffer });
+    } catch(e){ /* cache is best-effort */ }
+
+    emit('ready', { cached: false, count });
+  }
+
+  // ---- the only public ranking function ----
+  // returns [{ ref, score }], highest first. NEVER returns verse text.
+  async function rank(query, k){
+    if (!extractor) await loadModel();
+    if (!matrix)    throw new Error('index not built');
+    const { data: qv } = await embed([String(query)]);
+    // cosine == dot product (both sides normalized)
+    const scores = new Float32Array(count);
+    for (let r=0; r<count; r++){
+      let s = 0; const off = r*DIM;
+      for (let d=0; d<DIM; d++) s += matrix[off+d] * qv[d];
+      scores[r] = s;
+    }
+    // top-k without full sort
+    k = k || 8;
+    const idx = Array.from(scores.keys());
+    idx.sort((a,b)=>scores[b]-scores[a]);
+    return idx.slice(0, k).map(i => ({ ref: refs[i], score: scores[i] }));
+  }
+
+  // kick off model+index build; safe to call repeatedly
+  let warming = null;
+  function warm(data){
+    if (!warming) warming = buildIndex(data).catch(e => { emit('error', { message: String(e && e.message || e) }); throw e; });
+    return warming;
+  }
+
+  return {
+    on,
+    warm,
+    rank,
+    get state(){ return state; },
+    get ready(){ return state === 'ready'; }
+  };
+})();
+
+window.Semantic = Semantic;

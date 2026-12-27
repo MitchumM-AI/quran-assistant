@@ -6,9 +6,9 @@
  *  - Big immutable data (quran.json): CACHE-FIRST — never changes, serve fast.
  * Bump CACHE on any core-file change.
  */
-const CACHE = 'quran-assistant-v7';
+const CACHE = 'quran-assistant-v8';
 const ASSETS = [
-  './', './index.html', './styles.css', './app.js',
+  './', './index.html', './styles.css', './app.js', './semantic.js',
   './manifest.webmanifest', './concepts.json', './data/quran.json'
 ];
 
@@ -29,6 +29,10 @@ function isData(url) { return url.pathname.endsWith('/data/quran.json'); }
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+
+  // Let the browser handle cross-origin requests directly (the Transformers.js
+  // library + model download from a CDN manage their own cache; don't intercept).
+  if (url.origin !== self.location.origin) return;
 
   // Cache-first for the large immutable dataset.
   if (isData(url)) {

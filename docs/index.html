@@ -49,9 +49,16 @@
   <!-- ASK (concept / situation matching) -->
   <section id="view-ask" class="view">
     <div class="field">
-      <input id="ask-input" type="text" placeholder="Describe what you're going through… e.g. I'm stressed and unappreciated at work" autocomplete="off" aria-label="Ask about a situation">
+      <input id="ask-input" type="text" placeholder="Ask anything in your own words… e.g. how can I be a good parent?" autocomplete="off" aria-label="Ask about a situation">
       <button id="ask-btn" class="btn">Find</button>
     </div>
+    <div class="ask-opts">
+      <label class="smart-switch" title="Understands the meaning of your question, fully on your device. Downloads a small model once, then works offline.">
+        <input id="smart-toggle" type="checkbox" checked>
+        <span>Smart search <small>— understands meaning, on-device &amp; private</small></span>
+      </label>
+    </div>
+    <p id="smart-status" class="smart-status" hidden></p>
     <div id="ask-chips" class="ask-chips"></div>
     <p id="ask-meta" class="meta"></p>
     <div id="ask-results" class="results" aria-live="polite"></div>
@@ -130,6 +137,7 @@
   <p class="src">English: Saheeh International · Arabic: Uthmani (Hafs)</p>
 </footer>
 
+<script src="semantic.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator) {

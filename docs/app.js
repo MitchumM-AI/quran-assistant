@@ -90,44 +90,92 @@ function scoreConcept(q, concept){
   return score;
 }
 
+// --- render a list of "s:a" refs as verse cards (always verbatim) ---
+function renderRefs(box, refList, cap){
+  box.innerHTML='';
+  const seen = new Set(); const frag = document.createDocumentFragment();
+  let n = 0;
+  for (const r of refList){
+    if (seen.has(r)) continue; seen.add(r);
+    const a = BY_REF[r];
+    if (a){ frag.appendChild(verseCard(a)); if (++n >= (cap||6)) break; }
+  }
+  box.appendChild(frag);
+}
+
+// --- concept-matcher result (instant keyword themes; always available) ---
+function conceptRefs(q){
+  const ranked = Object.entries(CONCEPTS)
+    .map(([name,c]) => ({ name, c, s: scoreConcept(q, c) }))
+    .filter(x => x.s > 0)
+    .sort((a,b)=>b.s-a.s);
+  if (!ranked.length) return { names:[], refs:[] };
+  const top = ranked.slice(0, 2);
+  const refs = [];
+  for (const t of top) for (const r of t.c.refs) refs.push(r);
+  return { names: top.map(t=>t.name), refs };
+}
+
+// SMART (semantic) search preference — on by default, remembered per browser.
+let SMART = (()=>{ try { return localStorage.getItem('smart') !== '0'; } catch(e){ return true; } })();
+
 function runAsk(q){
   const box = $('ask-results'), meta = $('ask-meta');
   q = (q||'').trim();
   if (!q){ box.innerHTML=''; meta.textContent=''; return; }
 
-  // rank concepts
-  const ranked = Object.entries(CONCEPTS)
-    .map(([name,c]) => ({ name, c, s: scoreConcept(q, c) }))
-    .filter(x => x.s > 0)
-    .sort((a,b)=>b.s-a.s);
+  // Instant first paint from the concept matcher so the user never waits.
+  const cm = conceptRefs(q);
 
-  box.innerHTML='';
-  if (!ranked.length){
-    meta.textContent = 'No matching theme found.';
-    box.innerHTML = '<p class="empty">Couldn\'t match that to a theme yet. Try words like <b>stressed</b>, <b>grateful</b>, <b>grief</b>, <b>guidance</b> — or use <b>Search</b> for a specific word.</p>';
+  // If smart search is off, or unavailable, use the concept matcher alone.
+  if (!SMART || !window.Semantic){
+    if (!cm.refs.length){
+      meta.textContent = 'No matching theme found.';
+      box.innerHTML = '<p class="empty">Couldn\'t match that to a theme yet. Try describing the feeling or situation in a few words — or use <b>Search</b> for a specific word.</p>';
+      return;
+    }
+    meta.textContent = 'Theme' + (cm.names.length>1?'s':'') + ': ' + cm.names.join(' · ');
+    renderRefs(box, cm.refs, 6);
     return;
   }
 
-  const top = ranked.slice(0, 2); // best 1–2 themes
-  meta.textContent = 'Theme' + (top.length>1?'s':'') + ': ' + top.map(t=>t.name).join(' · ');
-
-  // gather unique refs in order, cap at ~6
-  const seen = new Set(); const refs = [];
-  for (const t of top){
-    for (const r of t.c.refs){ if (!seen.has(r)){ seen.add(r); refs.push(r); } }
+  // Smart search ON. Show concept results immediately if we have them,
+  // then upgrade to semantic ranking when the model/index are ready.
+  if (cm.refs.length){
+    meta.innerHTML = 'Theme' + (cm.names.length>1?'s':'') + ': ' + esc(cm.names.join(' · ')) +
+      ' <span class="smart-note">· refining by meaning…</span>';
+    renderRefs(box, cm.refs, 6);
+  } else {
+    meta.innerHTML = '<span class="smart-note">Understanding your question…</span>';
+    box.innerHTML = '<p class="empty">Reading the meaning of your question…</p>';
   }
-  const frag = document.createDocumentFragment();
-  refs.slice(0, 6).forEach(r => {
-    const a = BY_REF[r];
-    if (a) frag.appendChild(verseCard(a));
-  });
-  box.appendChild(frag);
+
+  const myQuery = q;
+  Semantic.warm(DATA)
+    .then(() => Semantic.rank(myQuery, 8))
+    .then(results => {
+      if ($('ask-input').value.trim() !== myQuery) return; // user moved on
+      // Keep only reasonably relevant matches; MiniLM cosine ~0.25+ is on-topic.
+      const good = results.filter(r => r.score >= 0.22);
+      const use  = (good.length ? good : results.slice(0,3)).map(r => r.ref);
+      meta.innerHTML = 'Matched by meaning <span class="smart-note">· on-device, private</span>';
+      renderRefs(box, use, 7);
+    })
+    .catch(() => {
+      // semantic failed — concept results (if any) already shown; otherwise fall back
+      if (!cm.refs.length){
+        meta.textContent = 'No matching theme found.';
+        box.innerHTML = '<p class="empty">Couldn\'t match that yet. Try a few words about the feeling or situation.</p>';
+      } else {
+        meta.textContent = 'Theme' + (cm.names.length>1?'s':'') + ': ' + cm.names.join(' · ');
+      }
+    });
 }
 
 function renderAskChips(){
   const box = $('ask-chips');
   if (!box) return;
-  const examples = ['I feel stressed at work','I lost someone close','I want to be grateful','I feel lost and unsure','Money worries','I was treated unfairly'];
+  const examples = ['How can I be a good parent?','Dealing with a difficult boss','I feel anxious about the future','Coping with the loss of a loved one','How do I forgive someone?','Patience through hardship'];
   box.innerHTML='';
   examples.forEach(ex => {
     const b = document.createElement('button');
@@ -242,11 +290,56 @@ function showView(v){
   if (v==='surahs' && $('surah-reader').innerHTML==='' && $('surah-list').children.length===0) renderSurahList();
 }
 
+// Show one-time model download / indexing progress under the Ask box.
+function wireSemanticStatus(){
+  if (!window.Semantic) return;
+  const bar = $('smart-status');
+  if (!bar) return;
+  Semantic.on((phase, d) => {
+    switch(phase){
+      case 'loading-lib':
+        bar.hidden = false; bar.textContent = 'Loading smart-search engine…'; break;
+      case 'loading-model':
+        bar.hidden = false;
+        bar.textContent = 'Downloading the language model (one time)… ' + (d.pct||0) + '%'; break;
+      case 'indexing':
+        bar.hidden = false;
+        bar.textContent = 'Preparing all 6,236 verses for meaning search… ' +
+          Math.round((d.done/d.total)*100) + '%'; break;
+      case 'ready':
+        bar.hidden = false;
+        bar.textContent = d.cached ? '' : 'Smart search ready — verses are now searchable by meaning.';
+        if (d.cached) bar.hidden = true;
+        else setTimeout(()=>{ bar.hidden = true; }, 4000);
+        break;
+      case 'error':
+        bar.hidden = false;
+        bar.textContent = 'Smart search unavailable — using keyword themes instead.';
+        setTimeout(()=>{ bar.hidden = true; }, 5000);
+        break;
+    }
+  });
+}
+
 function wire(){
   document.querySelectorAll('.tab').forEach(t => t.onclick = ()=>showView(t.dataset.view));
 
   $('ask-btn').onclick = ()=>runAsk($('ask-input').value);
   $('ask-input').addEventListener('keydown', e => { if (e.key==='Enter') runAsk(e.target.value); });
+
+  // Smart-search toggle
+  const tg = $('smart-toggle');
+  if (tg){
+    tg.checked = SMART;
+    tg.addEventListener('change', () => {
+      SMART = tg.checked;
+      try { localStorage.setItem('smart', SMART ? '1' : '0'); } catch(e){}
+      if (SMART && window.Semantic) Semantic.warm(DATA).catch(()=>{});
+      const q = $('ask-input').value.trim();
+      if (q) runAsk(q);
+    });
+  }
+  wireSemanticStatus();
 
   let tmr;
   $('search-input').addEventListener('input', e => {
@@ -275,6 +368,12 @@ function wire(){
     renderAskChips();
     $('ask-results').innerHTML = '<p class="empty">Describe a situation above, or tap an example, to find relevant ayahs.</p>';
     $('search-results').innerHTML = '<p class="empty">Search '+DATA.length+' ayahs by any word in the translation.</p>';
+    // Warm the semantic engine in the background so "Ask" is ready by meaning.
+    // (Downloads a small model once, then caches it. Verse text is never generated.)
+    if (SMART && window.Semantic){
+      if ('requestIdleCallback' in window) requestIdleCallback(()=>Semantic.warm(DATA).catch(()=>{}));
+      else setTimeout(()=>Semantic.warm(DATA).catch(()=>{}), 1500);
+    }
   }catch(e){
     $('ask-results').innerHTML = '<p class="empty">Could not load the data file.</p>';
   }
