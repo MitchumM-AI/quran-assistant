@@ -211,9 +211,20 @@ input:focus{outline:none;border-color:var(--gold-500);
 mark{background:color-mix(in srgb, var(--gold-200) 55%, transparent);color:inherit;
   padding:0 2px;border-radius:3px}
 
-.empty{color:var(--ink-3);text-align:center;padding:48px 16px;font-size:15px;
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-style:italic}
-.empty b{font-style:normal;font-family:inherit;color:var(--accent-deep)}
+.empty{color:var(--ink-2);text-align:center;padding:22px 20px;font-size:14.5px;line-height:1.55;
+  border:1px solid var(--line-strong);border-radius:14px;
+  background:color-mix(in srgb, var(--gold-200) 14%, var(--surface));
+  box-shadow:0 1px 3px rgba(7,59,50,.06)}
+.empty b{font-style:normal;font-family:inherit;font-weight:600;color:var(--accent-deep)}
+:root:not([data-theme="light"]) .empty b{color:var(--gold-400)}
+/* a small ornamental prompt above the hint text */
+.empty.hint::before{content:"";display:block;width:26px;height:26px;margin:0 auto 10px;
+  border-radius:50%;background:linear-gradient(180deg,var(--gold-400),var(--gold-500));
+  -webkit-mask:radial-gradient(circle at 50% 42%, #000 44%, transparent 46%),
+    linear-gradient(#000,#000) 50% 78%/3px 7px no-repeat;
+  mask:radial-gradient(circle at 50% 42%, #000 44%, transparent 46%),
+    linear-gradient(#000,#000) 50% 78%/3px 7px no-repeat;
+  box-shadow:0 1px 2px rgba(0,0,0,.15)}
 
 /* ===== surah list ===== */
 .surah-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:8px}
