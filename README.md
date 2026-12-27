@@ -2,6 +2,9 @@
 
 A free, open-source Quran reference tool with **exact Saheeh International translations** and a strict accuracy guarantee: verse text is served **directly from a verified data file** — no AI model generates, rewrites, or "autocompletes" scripture.
 
+**▶ Try it live (offline-capable web app): https://mitchumm-ai.github.io/quran-assistant/**
+
+
 - **6,236 ayahs** — the complete canonical Hafs count, verified against source
 - **Saheeh International** English translation
 - **Arabic text** (Uthmani) for every ayah
