@@ -122,6 +122,7 @@ const Semantic = (() => {
       console.error('[Smart search] model load failed:', e);
       throw new Error('Could not download the language model: ' + (e && e.message || e));
     }
+    emit('model-ready', {});   // model finished loading — lets the UI dismiss the panel
     return extractor;
   }
 
@@ -206,23 +207,36 @@ const Semantic = (() => {
   }
 
   // ---- the only public ranking function ----
-  // returns [{ ref, score }], highest first. NEVER returns verse text.
-  async function rank(query, k){
+  // returns [{ ref, score, base }], highest first. NEVER returns verse text.
+  // opts (all optional) let the caller re-rank by vetted context:
+  //   boost:    Set of refs to lift (hand-curated verses for this query's theme)
+  //   demote:   Set of refs to push down (narrative/dialogue verses)
+  //   demote2:  Set of refs to push down harder (warning/punishment verses)
+  //   comfort:  true when the question seeks comfort/guidance (apply demotions)
+  async function rank(query, k, opts){
     if (!extractor) await loadModel();
     if (!matrix)    throw new Error('index not built');
+    opts = opts || {};
     const { data: qv } = await embed([String(query)]);
-    // cosine == dot product (both sides normalized)
-    const scores = new Float32Array(count);
+    const comfort = !!opts.comfort;
+    const BOOST = opts.boost, DEM = opts.demote, DEM2 = opts.demote2;
+    const scored = new Array(count);
     for (let r=0; r<count; r++){
       let s = 0; const off = r*DIM;
       for (let d=0; d<DIM; d++) s += matrix[off+d] * qv[d];
-      scores[r] = s;
+      const base = s;
+      const ref = refs[r];
+      // re-rank adjustments (do NOT alter the displayed match; only ordering)
+      if (BOOST && BOOST.has(ref)) s += 0.15;                 // vetted verse for this theme
+      if (comfort){
+        if (DEM2 && DEM2.has(ref)) s -= 0.12;                 // warning/punishment context
+        else if (DEM && DEM.has(ref)) s -= 0.06;              // narrative/dialogue context
+      }
+      scored[r] = { ref, score: s, base };
     }
-    // top-k without full sort
     k = k || 8;
-    const idx = Array.from(scores.keys());
-    idx.sort((a,b)=>scores[b]-scores[a]);
-    return idx.slice(0, k).map(i => ({ ref: refs[i], score: scores[i] }));
+    scored.sort((a,b)=>b.score-a.score);
+    return scored.slice(0, k);
   }
 
   // kick off index load; safe to call repeatedly
