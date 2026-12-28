@@ -302,9 +302,9 @@ mark{background:color-mix(in srgb, var(--gold-200) 55%, transparent);color:inher
 /* ===== bismillah ===== */
 .bismillah-wrap{position:relative;margin:0;padding:11px 16px 12px;text-align:center;
   background:linear-gradient(180deg,var(--green-900),color-mix(in srgb,var(--green-900) 60%, transparent))}
-.bismillah{margin:0;font-family:"Scheherazade New","Amiri",serif;font-size:21px;
+.bismillah{margin:0 0 6px;font-family:"Scheherazade New","Amiri",serif;font-size:21px;
   color:var(--gold-400);letter-spacing:.5px;line-height:1.5}
-.bismillah-en{margin:1px 0 0;font-size:11px;font-style:italic;letter-spacing:.02em;
+.bismillah-en{margin:0;font-size:11px;font-style:italic;letter-spacing:.02em;
   color:var(--gold-200);opacity:.9}
 
 /* ===== surah card arabic name ===== */
