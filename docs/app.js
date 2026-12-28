@@ -39,10 +39,8 @@ function contextAyahHTML(a){
   '</div>';
 }
 
-// opts: { highlight, reason, context:true, primary:true }
-function verseCard(a, highlight, reason, opts){
-  opts = opts || {};
-  const ref = esc(a.reference);
+// the matched verse itself — boxed, bold, labelled (verbatim)
+function matchVerseHTML(a, highlight, primary){
   const ar = esc(a.arabic);
   let tr = esc(a.translation);
   if (highlight){
@@ -52,44 +50,71 @@ function verseCard(a, highlight, reason, opts){
       tr = tr.replace(re, '<mark>$1</mark>');
     } catch(e){ /* leave tr as-is */ }
   }
+  const label = primary ? '<div class="match-label">Most related to your question</div>' : '';
+  return '<div class="match-verse">'+
+      label+
+      '<p class="ar">'+ar+'</p>'+
+      '<div class="divider"></div>'+
+      '<p class="tr">'+tr+'</p>'+
+    '</div>';
+}
+
+// opts: { highlight, reason, context:true, primary:true }
+function verseCard(a, highlight, reason, opts){
+  opts = opts || {};
+  const ref = esc(a.reference);
   const div = document.createElement('div');
   div.className = 'card' + (opts.primary ? ' card-primary' : '');
   // "Why this verse" relevance line — explains WHY the verse was chosen.
   const why = reason
     ? '<div class="why"><span class="why-ic">✦</span><span class="why-tx">'+reason+'</span></div>'
     : '';
-  // the matched verse itself, boxed and labelled when primary
-  const matchLabel = opts.primary
-    ? '<div class="match-label">Most related to your question</div>' : '';
-  const verseBlock =
-    '<div class="match-verse">'+
-      matchLabel+
-      '<p class="ar">'+ar+'</p>'+
-      '<div class="divider"></div>'+
-      '<p class="tr">'+tr+'</p>'+
-    '</div>';
 
-  // collapsible before/after context (verbatim neighbouring ayahs)
-  let ctx = '';
+  const matchHTML = matchVerseHTML(a, highlight, opts.primary);
+
+  let body;
   if (opts.context){
     const before = neighbourAyah(a, -1), after = neighbourAyah(a, +1);
     if (before || after){
-      ctx = '<details class="ctx">'+
-        '<summary><span class="ctx-ic">↕</span>Show the verses before &amp; after</summary>'+
-        '<div class="ctx-body">'+
-          (before ? '<div class="ctx-tag">Before</div>'+contextAyahHTML(before) : '')+
-          (after  ? '<div class="ctx-tag">After</div>'+contextAyahHTML(after)   : '')+
+      // IN SEQUENCE: before → matched (boxed) → after, in reading order.
+      // Collapsed: only the matched verse shows. Expanded: the surrounding
+      // verses appear above and below it so it reads top-to-bottom.
+      body =
+        '<div class="seq">'+
+          '<div class="seq-before" hidden>'+ (before ? contextAyahHTML(before) : '') +'</div>'+
+          matchHTML+
+          '<div class="seq-after" hidden>'+ (after ? contextAyahHTML(after) : '') +'</div>'+
         '</div>'+
-      '</details>';
+        '<button type="button" class="ctx-toggle" aria-expanded="false">'+
+          '<span class="ctx-ic">↕</span><span class="ctx-toggle-tx">Read in context (verses before &amp; after)</span>'+
+        '</button>';
+    } else {
+      body = matchHTML;
     }
+  } else {
+    body = matchHTML;
   }
 
   div.innerHTML =
     '<span class="ref" data-ref="'+esc(a.surah_number+':'+a.ayah_number)+'">'+ref+'</span>'+
     why+
-    verseBlock+
-    ctx+
+    body+
     '<div class="sm"><span class="dot"></span>Rendered verbatim · Saheeh International</div>';
+
+  // wire the context toggle (reveals before/after verses in sequence)
+  const btn = div.querySelector('.ctx-toggle');
+  if (btn){
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      const b = div.querySelector('.seq-before'), af = div.querySelector('.seq-after');
+      if (b) b.hidden = open;
+      if (af) af.hidden = open;
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      btn.querySelector('.ctx-toggle-tx').textContent = open
+        ? 'Read in context (verses before & after)'
+        : 'Hide surrounding verses';
+    });
+  }
   return div;
 }
 
