@@ -10,6 +10,7 @@ let BY_REF = {};        // "s:a" -> ayah
 let BY_SURAH = {};      // surah_number -> [ayahs]
 let SURAHS = [];        // [{num,name,arabic,meaning,type,count}]
 let CONCEPTS = {};      // topic -> {match:[...], refs:[...]}
+let THEME_OF_REF = {};  // "s:a" -> theme name (for semantic "why" labels)
 let READY = false;
 
 const $ = (id) => document.getElementById(id);
@@ -22,7 +23,7 @@ function esc(s){
 }
 
 // --- build one verse card from a record (verse text taken verbatim) ---
-function verseCard(a, highlight){
+function verseCard(a, highlight, reason){
   const ref = esc(a.reference);
   const ar = esc(a.arabic);
   let tr = esc(a.translation);
@@ -36,8 +37,14 @@ function verseCard(a, highlight){
   }
   const div = document.createElement('div');
   div.className = 'card';
+  // "Why this verse" relevance line — explains WHY the verse was chosen for
+  // the question. It describes the match only; it never alters verse text.
+  const why = reason
+    ? '<div class="why"><span class="why-ic">✦</span><span class="why-tx">'+reason+'</span></div>'
+    : '';
   div.innerHTML =
     '<span class="ref" data-ref="'+esc(a.surah_number+':'+a.ayah_number)+'">'+ref+'</span>'+
+    why+
     '<p class="ar">'+ar+'</p>'+
     '<div class="divider"></div>'+
     '<p class="tr">'+tr+'</p>'+
@@ -65,6 +72,11 @@ async function load(){
     const r = await fetch('concepts.json');
     CONCEPTS = await r.json();
   } catch(e){ CONCEPTS = {}; }
+  // map each verse ref -> the theme it belongs to (for semantic "why" labels)
+  THEME_OF_REF = {};
+  for (const [name, c] of Object.entries(CONCEPTS)){
+    for (const ref of (c.refs||[])){ if (!THEME_OF_REF[ref]) THEME_OF_REF[ref] = name; }
+  }
   READY = true;
 }
 
@@ -76,44 +88,53 @@ async function load(){
  */
 function scoreConcept(q, concept){
   const words = q.toLowerCase().split(/[^a-z']+/).filter(Boolean);
-  let score = 0;
+  let score = 0; const hits = [];
   for (const phrase of concept.match){
     const p = phrase.toLowerCase();
-    if (q.toLowerCase().includes(p)) score += (p.includes(' ') ? 3 : 2); // phrase > word
+    if (q.toLowerCase().includes(p)) { score += (p.includes(' ') ? 3 : 2); hits.push(phrase); }
     else {
-      // partial word overlap (e.g. "stressed" vs "stress")
       for (const w of words){
-        if (w.length>3 && (p.startsWith(w) || w.startsWith(p))) { score += 1; break; }
+        if (w.length>3 && (p.startsWith(w) || w.startsWith(p))) { score += 1; hits.push(phrase); break; }
       }
     }
   }
-  return score;
+  return { score, hits };
 }
 
 // --- render a list of "s:a" refs as verse cards (always verbatim) ---
-function renderRefs(box, refList, cap){
+// `reasons` (optional): map of ref -> short "why this matches" string.
+function renderRefs(box, refList, cap, reasons){
   box.innerHTML='';
   const seen = new Set(); const frag = document.createDocumentFragment();
   let n = 0;
   for (const r of refList){
     if (seen.has(r)) continue; seen.add(r);
     const a = BY_REF[r];
-    if (a){ frag.appendChild(verseCard(a)); if (++n >= (cap||6)) break; }
+    if (a){ frag.appendChild(verseCard(a, null, reasons ? reasons[r] : null)); if (++n >= (cap||6)) break; }
   }
   box.appendChild(frag);
 }
 
+// Title-case a theme name like "parenting & raising children" for display.
+function themeLabel(name){ return name.replace(/\b\w/g, c => c.toUpperCase()); }
+
 // --- concept-matcher result (instant keyword themes; always available) ---
+// Returns names, ordered refs, and a per-ref reason explaining the match.
 function conceptRefs(q){
   const ranked = Object.entries(CONCEPTS)
-    .map(([name,c]) => ({ name, c, s: scoreConcept(q, c) }))
-    .filter(x => x.s > 0)
-    .sort((a,b)=>b.s-a.s);
-  if (!ranked.length) return { names:[], refs:[] };
+    .map(([name,c]) => ({ name, c, r: scoreConcept(q, c) }))
+    .filter(x => x.r.score > 0)
+    .sort((a,b)=>b.r.score-a.r.score);
+  if (!ranked.length) return { names:[], refs:[], reasons:{} };
   const top = ranked.slice(0, 2);
-  const refs = [];
-  for (const t of top) for (const r of t.c.refs) refs.push(r);
-  return { names: top.map(t=>t.name), refs };
+  const refs = []; const reasons = {};
+  for (const t of top){
+    const terms = [...new Set(t.r.hits)].slice(0,3).join(', ');
+    const reason = 'Relates to <b>' + esc(themeLabel(t.name)) + '</b>'
+      + (terms ? ' — you mentioned <i>' + esc(terms) + '</i>' : '');
+    for (const r of t.c.refs){ refs.push(r); if (!reasons[r]) reasons[r] = reason; }
+  }
+  return { names: top.map(t=>themeLabel(t.name)), refs, reasons };
 }
 
 // SMART (semantic) search preference — on by default, remembered per browser.
@@ -135,7 +156,7 @@ function runAsk(q){
       return;
     }
     meta.textContent = 'Theme' + (cm.names.length>1?'s':'') + ': ' + cm.names.join(' · ');
-    renderRefs(box, cm.refs, 6);
+    renderRefs(box, cm.refs, 6, cm.reasons);
     return;
   }
 
@@ -144,7 +165,7 @@ function runAsk(q){
   if (cm.refs.length){
     meta.innerHTML = 'Theme' + (cm.names.length>1?'s':'') + ': ' + esc(cm.names.join(' · ')) +
       ' <span class="smart-note">· refining by meaning…</span>';
-    renderRefs(box, cm.refs, 6);
+    renderRefs(box, cm.refs, 6, cm.reasons);
   } else {
     meta.innerHTML = '<span class="smart-note">Understanding your question…</span>';
     box.innerHTML = '<p class="empty">Reading the meaning of your question…</p>';
@@ -157,9 +178,20 @@ function runAsk(q){
       if ($('ask-input').value.trim() !== myQuery) return; // user moved on
       // Keep only reasonably relevant matches; MiniLM cosine ~0.25+ is on-topic.
       const good = results.filter(r => r.score >= 0.22);
-      const use  = (good.length ? good : results.slice(0,3)).map(r => r.ref);
+      const picks = good.length ? good : results.slice(0,3);
+      const use   = picks.map(r => r.ref);
+      // Build an honest per-verse reason: name the theme it belongs to (if the
+      // query also touched that theme), plus a meaning-match confidence word.
+      const reasons = {};
+      for (const r of picks){
+        const theme = THEME_OF_REF[r.ref];
+        const strength = r.score >= 0.45 ? 'Strongly matches' : r.score >= 0.33 ? 'Closely matches' : 'Relates to';
+        reasons[r.ref] = theme
+          ? strength + ' the meaning of your question <span class="why-sub">· theme: <b>'+esc(themeLabel(theme))+'</b></span>'
+          : strength + ' the meaning of your question';
+      }
       meta.innerHTML = 'Matched by meaning <span class="smart-note">· on-device, private</span>';
-      renderRefs(box, use, 7);
+      renderRefs(box, use, 7, reasons);
     })
     .catch(() => {
       // semantic failed — concept results (if any) already shown; otherwise fall back
