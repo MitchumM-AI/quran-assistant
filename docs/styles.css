@@ -200,6 +200,17 @@ input:focus{outline:none;border-color:var(--gold-500);
   cursor:pointer}
 .card .ref::before{content:"";width:12px;height:12px;flex:none;
   background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8891f' stroke-width='1.5'><polygon points='12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9'/></svg>")}
+/* "Why this verse" relevance note — AI reflection, visibly separate from the verse */
+.card .why{display:flex;gap:9px;align-items:flex-start;margin:0 0 15px;padding:10px 13px;
+  border-radius:11px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:13px;line-height:1.5;color:var(--ink-2);
+  background:color-mix(in srgb, var(--gold-200) 18%, var(--surface));
+  border:1px solid var(--line)}
+.card .why-ic{flex:none;color:var(--gold-600);font-size:13px;line-height:1.5}
+.card .why-tx b{color:var(--accent-deep);font-weight:600}
+:root:not([data-theme="light"]) .card .why-tx b{color:var(--gold-400)}
+.card .why-tx i{font-style:italic;color:var(--ink-2)}
+.card .why-sub{color:var(--ink-3);font-size:12.5px}
 .card .ar{font-family:"Scheherazade New","Amiri",serif;font-size:30px;line-height:2.1;
   text-align:right;direction:rtl;margin:0 0 16px;color:var(--ink)}
 .card .divider{height:1px;margin:0 0 14px;
