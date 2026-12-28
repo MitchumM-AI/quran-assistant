@@ -1,7 +1,9 @@
 # Quran Assistant — Web App (PWA)
 
 An offline-first, installable web app that renders verse text **directly from
-`data/quran.json`**. No AI, no backend, no network needed after first load.
+`data/quran.json`**. The "Ask" tab uses an on-device AI model (embeddings) to find
+verses by meaning — but no backend, and no network after first load. The AI picks
+*which* verses are relevant; it never writes scripture.
 
 ## Run it locally
 
@@ -21,10 +23,14 @@ and `fetch` need an `http://` origin. Use a local server.)
 |------|---------|
 | `index.html` | App shell — tabs, views |
 | `styles.css` | Styling, light/dark, Arabic typography |
-| `app.js` | Core logic — loads data, search, lookup, surah reader |
+| `app.js` | Core logic — data, search, lookup, surah reader, "Ask" matching + re-ranking + context |
+| `semantic.js` | On-device semantic engine (Transformers.js + MiniLM); loads the pre-computed index |
+| `concepts.json` | Curated life-theme → verse map (boosted in ranking) |
+| `context-flags.json` | Narrative/warning verses down-ranked for comfort questions |
 | `sw.js` | Service worker — offline caching |
 | `manifest.webmanifest` | PWA manifest (installable) |
 | `icon-192.png`, `icon-512.png` | App icons |
+| `vendor/` | **Self-hosted AI engine** — library, ONNX/WASM runtime, pre-computed embeddings, model (do not delete) |
 | `data/quran.json` | The verified dataset (copy of the repo root data) |
 
 ## The accuracy rule (read `app.js` top comment)
@@ -34,33 +40,37 @@ loads and displays records — it never generates, rewrites, or "fixes" scriptur
 A passing manual check: look up `2:255` and compare against the source file.
 
 
-## The "Ask" feature — find verses by situation
+## The "Ask" feature — find verses by meaning
 
-The **Ask** tab lets a user describe what they're going through ("I'm stressed at
-work", "I lost someone") and returns the most relevant ayahs.
+The **Ask** tab lets a user ask anything in their own words and returns the **top 5
+relevant ayahs**, explaining why each was chosen and showing the verses before & after
+for context.
 
-**How it works today (PWA prototype):** a curated concept index (`concepts.json`)
-maps life situations to validated verse references. The user's words are matched
-to themes; the app then renders those verses **verbatim from `quran.json`**.
+**How it works (live):** a small sentence-embedding model (`all-MiniLM-L6-v2`, ONNX,
+self-hosted in `vendor/`) runs **entirely in the browser** via Transformers.js. It turns
+the question and every verse into vectors and ranks them by meaning. The verse index is
+**pre-computed** (`vendor/verse-embeddings.json`) so there's no slow on-device indexing.
+Results are then re-ranked: curated verses (`concepts.json`) are boosted, and
+context-unfit verses (`context-flags.json`) are down-ranked for comfort questions. An
+instant keyword concept-matcher is the fallback while the model loads (and when Smart
+search is off).
 
-**The accuracy rule still holds:** the matching layer only chooses *which
-references* are relevant. It never produces verse text — that always comes from
-the data file. A model (or the matcher) can point at a verse; it can never write one.
+**The accuracy rule still holds:** the model and matcher only choose *which references*
+are relevant and explain the match. They never produce verse text — that always comes
+from the data file, verbatim.
 
-**On-device AI roadmap (native app):** replace the keyword concept-matcher with a
-real on-device RAG pipeline — an embedding model (e.g. EmbeddingGemma 308M) does
-semantic retrieval over pre-computed verse embeddings, optionally followed by a
-small on-device LLM (e.g. Gemma-3 1B) that writes a short *commentary* on why the
-verses fit. Fully offline, private, free. Verse text is still rendered from data,
-never generated. This is the end-state: the whole thing running on the phone.
+**Native app:** the same on-device approach carries over to the React Native / Expo build.
+A future optional step is a small on-device LLM that writes short, clearly-labelled
+*commentary* only — never scripture.
 
 ## Features so far
 
-- **Ask** — describe a situation, get relevant ayahs by theme (concept matching)
+- **Ask** — ask anything, get the top 5 ayahs by meaning (on-device AI), each explained,
+  highlighted, with before/after context
 - **Search** — keyword search across the translation (highlighted matches)
 - **Look up** — by `2:255`, `Al-Baqarah 255`, etc.
 - **Surahs** — browse all 114, read any surah in full
-- **Offline** — service worker caches everything after first load
+- **Private & offline** — nothing leaves the device; everything cached after first load
 - **Installable** — "Add to Home Screen" on mobile
 
 ## Next (good first PRs — see repo `ISSUES.md`)
