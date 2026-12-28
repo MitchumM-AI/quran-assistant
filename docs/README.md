@@ -27,6 +27,8 @@ and `fetch` need an `http://` origin. Use a local server.)
 | `semantic.js` | On-device semantic engine (Transformers.js + MiniLM); loads the pre-computed index |
 | `concepts.json` | Curated life-theme → verse map (boosted in ranking) |
 | `context-flags.json` | Narrative/warning verses down-ranked for comfort questions |
+| `famous.json` | Famous passages/du'as matched by story (pinned in Ask results) |
+| `famous-collection.json` | The curated "Famous" reading collection (grouped) |
 | `sw.js` | Service worker — offline caching |
 | `manifest.webmanifest` | PWA manifest (installable) |
 | `icon-192.png`, `icon-512.png` | App icons |
@@ -65,8 +67,10 @@ A future optional step is a small on-device LLM that writes short, clearly-label
 
 ## Features so far
 
-- **Ask** — ask anything, get the top 5 ayahs by meaning (on-device AI), each explained,
-  highlighted, with before/after context
+- **Ask** — ask anything, get the top ayahs by meaning (on-device AI), each explained and
+  shown in sequence (verse before → matched → after), with a "show more" for further matches
+- **Famous** — a curated reading collection: Ayat al-Kursi, the 4 Quls, the 40 Rabbana,
+  surahs to read often, prayers of the prophets, and comfort verses
 - **Search** — keyword search across the translation (highlighted matches)
 - **Look up** — by `2:255`, `Al-Baqarah 255`, etc.
 - **Surahs** — browse all 114, read any surah in full

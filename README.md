@@ -20,7 +20,8 @@ Once installed it opens like any app, fully offline. No account, no ads, no trac
 
 |      Tab      | What it does |
 |:-------------:|--------------|
-|   **Ask**     | Ask anything in your own words — *"Why were we created?"*, *"What does the Quran say about the sun, moon and stars?"*, *"How do I find peace when I feel anxious?"* — and it returns the **top 5 ayahs by meaning**, using an AI model that runs entirely on your device. Each result explains **why** the verse matches, shows the matched verse **boxed and highlighted**, and lets you reveal the **verses before and after** for context. |
+|   **Ask**     | Ask anything in your own words — *"Why were we created?"*, *"What does the Quran say about the sun, moon and stars?"*, *"How do I find peace when I feel anxious?"* — and it returns the **top ayahs by meaning**, using an AI model that runs entirely on your device. Each result explains **why** the verse matches and shows the matched verse **boxed and highlighted in its real place** — the verse before it, the matched verse, and the verse after, in sequence. A **show more** button reveals further matches. Famous passages (e.g. *Ayat al-Kursi*, *Musa's du'a*) are pinned to the top when searched by their story. |
+|  **Famous**   | A curated reading collection of beloved verses, surahs and prayers — Ayat al-Kursi, the Light verse, the 4 Quls, Al-Fatihah / Ya-Sin / Al-Mulk / Ar-Rahman, the **40 Rabbana** du'as, the prayers of the prophets, and verses of comfort. Tap any to read in full. |
 |  **Search**   | Find any word in the English translation (e.g. *mercy*, *patience*). |
 | **Look&nbsp;up** | Jump to a verse by reference — `2:255`, `Al-Baqarah 153`, `1:1`. |
 |  **Surahs**   | Browse all 114 surahs and read any one in full. |
@@ -36,7 +37,8 @@ pulled straight from the data file, exactly as the source has them.
 - **Saheeh International** English translation
 - **Arabic text** (Uthmani) for every ayah
 - **Semantic "Ask anything"** — an on-device AI model finds verses by *meaning*, fully private, offline after a one-time setup
-- **Explained matches** — each result says *why* it was chosen, highlights the matched verse, and shows the verses before & after for context
+- **Explained matches** — each result says *why* it was chosen, highlights the matched verse, and shows it in sequence (the verse before & after)
+- **Famous verses** — a curated reading collection (Ayat al-Kursi, the 4 Quls, the 40 Rabbana, prayers of the prophets, and more)
 - **Offline-first** — the entire dataset is a single ~4.3 MB JSON file
 - **Free forever** — no ads, no tracking, no monetization
 
@@ -66,6 +68,10 @@ device**, in the browser, via [Transformers.js](https://github.com/huggingface/t
 The AI's only job is to pick **which** verse references are most relevant. Beyond raw
 meaning-matching, the app re-ranks for quality — never touching verse text, only the order:
 
+- **Famous passages pinned** — some verses are searched for by their *story*, not their
+  wording (e.g. *"the verse where Moses asked Allah for help"* → 28:24, whose text never
+  says "Moses"). A curated map (`docs/famous.json`) matches these by description and pins
+  them to the top.
 - **Curated-first** — a set of hand-validated verses per life-theme
   (`docs/concepts.json`) is boosted so vetted answers lead.
 - **Context-aware** — for comfort/guidance questions, verses whose *context* makes them a
@@ -125,6 +131,8 @@ quran-assistant/
 │   ├── semantic.js         # on-device semantic engine (Transformers.js + MiniLM)
 │   ├── concepts.json       # curated life-theme → verse-reference map (boosted in ranking)
 │   ├── context-flags.json  # narrative/warning verses to down-rank for comfort questions
+│   ├── famous.json         # famous passages/du'as, matched by story (pinned in Ask)
+│   ├── famous-collection.json # the curated "Famous" reading collection (grouped)
 │   ├── sw.js               # service worker (offline)
 │   ├── manifest.webmanifest
 │   ├── vendor/             # SELF-HOSTED AI engine — do not delete
