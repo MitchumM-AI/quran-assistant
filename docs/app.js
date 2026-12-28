@@ -240,7 +240,18 @@ function runAsk(q){
 function renderAskChips(){
   const box = $('ask-chips');
   if (!box) return;
-  const examples = ['How can I be a good parent?','Dealing with a difficult boss','I feel anxious about the future','Coping with the loss of a loved one','How do I forgive someone?','Patience through hardship'];
+  const examples = [
+    'What does the Quran say about the creation of the universe?',
+    'What does the Quran say about the sun, moon and stars?',
+    'How should I treat my parents?',
+    'How do I find peace when I feel anxious?',
+    'What does the Quran say about seeking knowledge?',
+    'Why were we created?',
+    'How can I be grateful to Allah?',
+    'What does the Quran say about kindness to others?',
+    'How do I stay patient through hardship?',
+    'What does the Quran say about the Day of Judgement?'
+  ];
   box.innerHTML='';
   examples.forEach(ex => {
     const b = document.createElement('button');
