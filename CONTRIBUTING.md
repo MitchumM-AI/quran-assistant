@@ -17,6 +17,24 @@ tracking, no monetization.
 
 Accuracy is not a feature here. It is the product.
 
+## How the "Ask" engine works (so you don't break the rule)
+
+The Ask tab finds verses by **meaning** using an on-device embedding model
+(`all-MiniLM-L6-v2`, self-hosted in `docs/vendor/`, run via Transformers.js). The flow:
+
+1. `docs/semantic.js` loads a **pre-computed** verse index (`docs/vendor/verse-embeddings.json`)
+   and embeds the user's *question* locally.
+2. It ranks verses by cosine similarity, then `docs/app.js` re-ranks: curated verses
+   (`docs/concepts.json`) are boosted, and context-unfit verses (`docs/context-flags.json`)
+   are down-ranked for comfort questions.
+3. `app.js` renders the matched verses **verbatim from `quran.json`**, plus a short note on
+   *why* each matched and the neighbouring ayahs for context.
+
+The model only ever outputs **verse references and scores** and the app only ever *describes*
+the match — neither writes scripture. If you change ranking, the "why" notes, or add a model,
+keep that boundary: the verse text must always come from the data file. To regenerate the
+pre-computed index after a data or model change, run `scripts/precompute_embeddings.py`.
+
 ## Getting started
 
 ```bash

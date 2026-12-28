@@ -20,7 +20,7 @@ Once installed it opens like any app, fully offline. No account, no ads, no trac
 
 |      Tab      | What it does |
 |:-------------:|--------------|
-|   **Ask**     | Ask anything in your own words — *"How can I be a good parent?"*, *"Dealing with a difficult boss"*, *"I feel anxious about the future"* — and it finds relevant ayahs **by meaning**, using an AI model that runs entirely on your device. |
+|   **Ask**     | Ask anything in your own words — *"Why were we created?"*, *"What does the Quran say about the sun, moon and stars?"*, *"How do I find peace when I feel anxious?"* — and it returns the **top 5 ayahs by meaning**, using an AI model that runs entirely on your device. Each result explains **why** the verse matches, shows the matched verse **boxed and highlighted**, and lets you reveal the **verses before and after** for context. |
 |  **Search**   | Find any word in the English translation (e.g. *mercy*, *patience*). |
 | **Look&nbsp;up** | Jump to a verse by reference — `2:255`, `Al-Baqarah 153`, `1:1`. |
 |  **Surahs**   | Browse all 114 surahs and read any one in full. |
@@ -36,6 +36,7 @@ pulled straight from the data file, exactly as the source has them.
 - **Saheeh International** English translation
 - **Arabic text** (Uthmani) for every ayah
 - **Semantic "Ask anything"** — an on-device AI model finds verses by *meaning*, fully private, offline after a one-time setup
+- **Explained matches** — each result says *why* it was chosen, highlights the matched verse, and shows the verses before & after for context
 - **Offline-first** — the entire dataset is a single ~4.3 MB JSON file
 - **Free forever** — no ads, no tracking, no monetization
 
@@ -51,14 +52,28 @@ device**, in the browser, via [Transformers.js](https://github.com/huggingface/t
 - **Self-contained** — the AI engine (library + runtime + model) is served from the app
   itself (`docs/vendor/`), not a third-party CDN. There are no cross-origin requests, so it
   works on strict/privacy-hardened browsers and locked-down networks.
-- **Offline after first use** — everything downloads once and is cached; the verse index is
-  built once (all 6,236 verses) and stored on your device (IndexedDB). Every search after
-  that is instant and works with no connection.
-- **First run** — the first time you turn Smart search on, a progress panel shows a one-time
-  setup (loading the model, then preparing all 6,236 verses). Keyword results show immediately
-  in the meantime, then upgrade to meaning-based results.
+- **Fast start** — the verse "index" is **pre-computed** and shipped with the app
+  (`docs/vendor/verse-embeddings.json`, ~3 MB), so there is no slow on-device indexing. The
+  language model is downloaded once (only when you first run a Smart search) to understand
+  your *question*, then cached and works offline.
+- **Offline after first use** — everything is cached locally; every search after the first is
+  instant and works with no connection.
 - **Toggle** — a **Smart search** switch (on by default) lets you fall back to instant
   keyword-theme matching any time.
+
+#### How results are chosen and explained
+
+The AI's only job is to pick **which** verse references are most relevant. Beyond raw
+meaning-matching, the app re-ranks for quality — never touching verse text, only the order:
+
+- **Curated-first** — a set of hand-validated verses per life-theme
+  (`docs/concepts.json`) is boosted so vetted answers lead.
+- **Context-aware** — for comfort/guidance questions, verses whose *context* makes them a
+  poor fit (e.g. narrative/dialogue inside a story, or warning/punishment passages) are
+  down-ranked via `docs/context-flags.json`, so a story-quote isn't served as comfort.
+- **Explained** — each result shows a short, honest note on *why* it matched (the theme and
+  the words you used, or a meaning-match strength) — this describes the match only; it is
+  **never** AI-written scripture.
 
 **The model only ranks *which* verses are relevant — it never writes verse text.** Arabic
 and translation are always rendered verbatim from `data/quran.json`.
@@ -106,21 +121,23 @@ quran-assistant/
 ├── docs/                   # The live web app (PWA) — served by GitHub Pages
 │   ├── index.html
 │   ├── styles.css
-│   ├── app.js              # search, lookup, surah reader, "Ask" (semantic + concept)
+│   ├── app.js              # search, lookup, surah reader, "Ask" (semantic + concept + re-rank)
 │   ├── semantic.js         # on-device semantic engine (Transformers.js + MiniLM)
-│   ├── concepts.json       # keyword theme → verse-reference map (instant fallback)
+│   ├── concepts.json       # curated life-theme → verse-reference map (boosted in ranking)
+│   ├── context-flags.json  # narrative/warning verses to down-rank for comfort questions
 │   ├── sw.js               # service worker (offline)
 │   ├── manifest.webmanifest
 │   ├── vendor/             # SELF-HOSTED AI engine — do not delete
 │   │   ├── transformers.web.min.js        # Transformers.js library
 │   │   ├── ort-wasm-*.wasm/.mjs           # ONNX runtime (WASM)
+│   │   ├── verse-embeddings.json          # PRE-COMPUTED verse vectors (fast start)
 │   │   └── models/Xenova/all-MiniLM-L6-v2 # the embedding model (config, tokenizer, ONNX)
 │   └── data/quran.json     # app's copy of the dataset
 ├── scripts/
-│   ├── build_json.py       # Rebuilds quran.json from the source chunks
-│   ├── fetch_model.ps1     # One-time: download the model files into docs/vendor/models
-│   ├── gen_embeddings.py   # (optional) precompute verse embeddings offline
-│   └── verify_counts.py    # Verifies ayah counts against the canonical Hafs structure
+│   ├── build_json.py           # Rebuilds quran.json from the source chunks
+│   ├── fetch_model.ps1         # One-time: download the model files into docs/vendor/models
+│   ├── precompute_embeddings.py # Regenerates docs/vendor/verse-embeddings.json offline (onnxruntime)
+│   └── verify_counts.py        # Verifies ayah counts against the canonical Hafs structure
 ├── quran-tool.py           # Reference lookup tool (loads from quran.json)
 ├── CONTRIBUTING.md
 ├── SECURITY.md             # How to report a security issue
@@ -174,7 +191,7 @@ confirms all 6,236 ayahs are present and correctly numbered.
 - [x] **Phase 1 — Verified core:** complete, audited dataset + reference tooling
 - [x] **Phase 2 — Web app (PWA):** live, offline-first, installable; Ask / Search / Look up / Surahs
 - [ ] **Phase 3 — Native iOS & Android:** cross-platform app (React Native / Expo), both app stores
-- [x] **Phase 4 — On-device semantic search:** an embedding model finds verses by *meaning* in the browser (private, offline after first load); verse text still rendered from data, never generated
+- [x] **Phase 4 — On-device semantic search:** an embedding model finds verses by *meaning* in the browser (private, offline). Pre-computed index for fast start; curated-first + context-aware re-ranking; each result explains *why* it matched and shows the verses before & after. Verse text still rendered from data, never generated.
 - [ ] **Phase 5 — Optional commentary:** a small on-device LLM writes short, clearly-labelled *commentary* only — never the translation itself; semantic search carries over to the native apps
 
 ---
