@@ -1,0 +1,241 @@
+{
+  "groups": [
+    {
+      "title": "The most beloved verses",
+      "items": [
+        {
+          "name": "Ayat al-Kursi — the Throne Verse",
+          "arabic": "آية الكرسي",
+          "note": "The greatest verse in the Quran — Allah's power and sovereignty.",
+          "surah": 2,
+          "from": 255,
+          "to": 255
+        },
+        {
+          "name": "Last two verses of Al-Baqarah",
+          "arabic": "خواتيم البقرة",
+          "note": "A protection and mercy recited at night.",
+          "surah": 2,
+          "from": 285,
+          "to": 286
+        },
+        {
+          "name": "The Verse of Light",
+          "arabic": "آية النور",
+          "note": "Allah is the Light of the heavens and the earth.",
+          "surah": 24,
+          "from": 35,
+          "to": 35
+        }
+      ]
+    },
+    {
+      "title": "The 4 Quls",
+      "items": [
+        {
+          "name": "Surah Al-Kafirun",
+          "arabic": "الكافرون",
+          "note": "Sincerity in faith — 'Say, O disbelievers…'",
+          "surah": 109,
+          "from": 1,
+          "to": 6
+        },
+        {
+          "name": "Surah Al-Ikhlas",
+          "arabic": "الإخلاص",
+          "note": "The purity of Allah's oneness — equals a third of the Quran.",
+          "surah": 112,
+          "from": 1,
+          "to": 4
+        },
+        {
+          "name": "Surah Al-Falaq",
+          "arabic": "الفلق",
+          "note": "Seeking refuge from harm — one of the two Mu'awwidhat.",
+          "surah": 113,
+          "from": 1,
+          "to": 5
+        },
+        {
+          "name": "Surah An-Nas",
+          "arabic": "الناس",
+          "note": "Seeking refuge in the Lord of mankind.",
+          "surah": 114,
+          "from": 1,
+          "to": 6
+        }
+      ]
+    },
+    {
+      "title": "Surahs to read often",
+      "items": [
+        {
+          "name": "Surah Al-Fatihah — The Opening",
+          "arabic": "الفاتحة",
+          "note": "The heart of the Quran, recited in every prayer.",
+          "surah": 1,
+          "from": 1,
+          "to": 7
+        },
+        {
+          "name": "Surah Ya-Sin",
+          "arabic": "يس",
+          "note": "Called the heart of the Quran.",
+          "surah": 36,
+          "from": 1,
+          "to": 83
+        },
+        {
+          "name": "Surah Al-Mulk — The Sovereignty",
+          "arabic": "الملك",
+          "note": "A protection recited at night.",
+          "surah": 67,
+          "from": 1,
+          "to": 30
+        },
+        {
+          "name": "Surah Ar-Rahman — The Most Merciful",
+          "arabic": "الرحمن",
+          "note": "'So which of the favours of your Lord would you deny?'",
+          "surah": 55,
+          "from": 1,
+          "to": 78
+        }
+      ]
+    },
+    {
+      "title": "The 40 Rabbana (du'as of \"Our Lord\")",
+      "items": [
+        {
+          "name": "The 40 Rabbana du'as",
+          "arabic": "ربّنا",
+          "note": "Forty supplications from the Qur'an that begin with \"Our Lord…\" — read them all in sequence.",
+          "refs": [
+            "2:127",
+            "2:128",
+            "2:201",
+            "2:250",
+            "2:285",
+            "2:286",
+            "3:8",
+            "3:9",
+            "3:16",
+            "3:53",
+            "3:147",
+            "3:191",
+            "3:192",
+            "3:193",
+            "3:194",
+            "5:83",
+            "5:114",
+            "7:23",
+            "7:47",
+            "7:89",
+            "7:126",
+            "10:85",
+            "10:86",
+            "14:38",
+            "14:40",
+            "14:41",
+            "18:10",
+            "23:109",
+            "25:65",
+            "25:74",
+            "40:7",
+            "40:8",
+            "40:9",
+            "59:10",
+            "60:4",
+            "60:5",
+            "66:8",
+            "3:38",
+            "46:15",
+            "2:126"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Prayers of the Prophets (du'as)",
+      "items": [
+        {
+          "name": "Musa's du'a in Madyan",
+          "arabic": "دعاء موسى",
+          "note": "'My Lord, indeed I am, for whatever good You send down to me, in need.'",
+          "surah": 28,
+          "from": 24,
+          "to": 24
+        },
+        {
+          "name": "Yunus's du'a in the whale",
+          "arabic": "دعاء يونس",
+          "note": "'There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.'",
+          "surah": 21,
+          "from": 87,
+          "to": 88
+        },
+        {
+          "name": "Ayyub's du'a in hardship",
+          "arabic": "دعاء أيوب",
+          "note": "'Indeed, adversity has touched me, and You are the Most Merciful.'",
+          "surah": 21,
+          "from": 83,
+          "to": 84
+        },
+        {
+          "name": "Ibrahim's du'a",
+          "arabic": "دعاء إبراهيم",
+          "note": "The prayer of Prophet Ibrahim for faith and safety.",
+          "surah": 14,
+          "from": 35,
+          "to": 41
+        },
+        {
+          "name": "Rabbana atina — good in both worlds",
+          "arabic": "ربنا آتنا",
+          "note": "'Our Lord, give us good in this world and good in the Hereafter.'",
+          "surah": 2,
+          "from": 201,
+          "to": 201
+        }
+      ]
+    },
+    {
+      "title": "Comfort in hard times",
+      "items": [
+        {
+          "name": "With hardship comes ease",
+          "arabic": "إن مع العسر يسرا",
+          "note": "'For indeed, with hardship [will be] ease.'",
+          "surah": 94,
+          "from": 5,
+          "to": 6
+        },
+        {
+          "name": "Do not despair of Allah's mercy",
+          "arabic": "لا تقنطوا",
+          "note": "'Do not despair of the mercy of Allah. Indeed, Allah forgives all sins.'",
+          "surah": 39,
+          "from": 53,
+          "to": 53
+        },
+        {
+          "name": "Allah does not burden beyond capacity",
+          "arabic": "لا يكلف الله",
+          "note": "'Allah does not charge a soul except [with that within] its capacity.'",
+          "surah": 2,
+          "from": 286,
+          "to": 286
+        },
+        {
+          "name": "Verse of calamity",
+          "arabic": "إنا لله",
+          "note": "'Indeed we belong to Allah, and indeed to Him we will return.'",
+          "surah": 2,
+          "from": 155,
+          "to": 157
+        }
+      ]
+    }
+  ]
+}

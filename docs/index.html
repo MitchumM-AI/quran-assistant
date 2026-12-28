@@ -49,6 +49,7 @@
 
 <nav class="tabs" role="tablist">
   <button class="tab" data-view="ask" role="tab" aria-selected="true">Ask</button>
+  <button class="tab" data-view="famous" role="tab" aria-selected="false">Famous</button>
   <button class="tab" data-view="search" role="tab" aria-selected="false">Search</button>
   <button class="tab" data-view="lookup" role="tab" aria-selected="false">Look up</button>
   <button class="tab" data-view="surahs" role="tab" aria-selected="false">Surahs</button>
@@ -86,6 +87,13 @@
     <div id="ask-chips" class="ask-chips"></div>
     <p id="ask-meta" class="meta"></p>
     <div id="ask-results" class="results" aria-live="polite"></div>
+  </section>
+
+  <!-- FAMOUS VERSES -->
+  <section id="view-famous" class="view" hidden>
+    <p class="famous-intro">Beloved verses, surahs and prayers from the Qur'an — tap any one to read it in full.</p>
+    <div id="famous-list"></div>
+    <div id="famous-reader" class="results" aria-live="polite"></div>
   </section>
 
   <!-- SEARCH -->
