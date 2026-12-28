@@ -139,6 +139,29 @@ const Semantic = (() => {
     refs  = data.map(a => a.surah_number + ':' + a.ayah_number);
     const cacheKey = 'minilm-' + MODEL_ID + '-' + count;
 
+    // FASTEST PATH: load pre-computed verse embeddings shipped with the app.
+    // Removes the on-device indexing step entirely — the index is just a ~3 MB
+    // download. The model is still loaded lazily, but only to embed the user's
+    // *question* at search time (one short pass), not all 6,236 verses.
+    try {
+      emit('loading-index', {});
+      const res = await fetch(new URL('./vendor/verse-embeddings.json', location.href).href, { cache: 'force-cache' });
+      if (res.ok){
+        const pack = await res.json();
+        if (pack && pack.count === count && pack.dims === DIM && pack.vectors_b64){
+          const bin = atob(pack.vectors_b64);
+          const q = new Int8Array(bin.length);
+          for (let i=0;i<bin.length;i++) q[i] = (bin.charCodeAt(i) << 24) >> 24; // to signed int8
+          matrix = new Float32Array(q.length);
+          for (let i=0;i<q.length;i++) matrix[i] = q[i] / 127;
+          // trust the packed refs order (aligned to vectors)
+          if (Array.isArray(pack.refs) && pack.refs.length === count) refs = pack.refs;
+          emit('ready', { cached: true, count, precomputed: true });
+          return;
+        }
+      }
+    } catch(e){ console.warn('[Smart search] precomputed embeddings unavailable, will build on-device:', e && e.message); }
+
     // try cache first
     const cached = await idbGet(cacheKey);
     if (cached && cached.count === count && cached.dim === DIM && cached.buf){
@@ -202,16 +225,25 @@ const Semantic = (() => {
     return idx.slice(0, k).map(i => ({ ref: refs[i], score: scores[i] }));
   }
 
-  // kick off model+index build; safe to call repeatedly
+  // kick off index load; safe to call repeatedly
   let warming = null;
   function warm(data){
     if (!warming) warming = buildIndex(data).catch(e => { console.error('[Smart search] setup failed:', e); emit('error', { message: String(e && e.message || e) }); warming = null; throw e; });
     return warming;
   }
 
+  // Quietly load the question-embedding model in the background, so the FIRST
+  // search is fast. Does not emit progress (silent) and never throws.
+  let prewarming = null;
+  function prewarmModel(){
+    if (!prewarming) prewarming = loadModel().catch(e => { prewarming = null; });
+    return prewarming;
+  }
+
   return {
     on,
     warm,
+    prewarmModel,
     rank,
     get state(){ return state; },
     get ready(){ return state === 'ready'; }
