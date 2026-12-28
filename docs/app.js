@@ -361,6 +361,14 @@ function wireSemanticStatus(){
     panel.classList.remove('done','error');
 
     switch(phase){
+      case 'loading-index':
+        show(); activePhase = phase;
+        elTitle.textContent = 'Loading verse index';
+        setIndeterminate();
+        elHint.textContent = 'Loading the ready-made verse index — no indexing needed on your device.';
+        startHeartbeat('Loading index');
+        break;
+
       case 'loading-lib':
         show(); activePhase = phase;
         elTitle.textContent = 'Setting up Smart search';
