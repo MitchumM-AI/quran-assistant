@@ -10,7 +10,10 @@ let BY_REF = {};        // "s:a" -> ayah
 let BY_SURAH = {};      // surah_number -> [ayahs]
 let SURAHS = [];        // [{num,name,arabic,meaning,type,count}]
 let CONCEPTS = {};      // topic -> {match:[...], refs:[...]}
+let FAMOUS = {};        // famous passage/du'a description -> {match:[...], refs:[...]}
+let FAMOUS_COLLECTION = { groups: [] }; // curated "Famous" reading collection
 let THEME_OF_REF = {};  // "s:a" -> theme name (for semantic "why" labels)
+let ASK_STATE = null;   // { order:[refs], reasons:{}, shown:N } for "show more"
 let FLAG_NARRATIVE = new Set();  // narrative/dialogue verses (down-rank for comfort)
 let FLAG_WARNING   = new Set();  // warning/punishment verses (down-rank for comfort)
 let READY = false;
@@ -51,8 +54,10 @@ function matchVerseHTML(a, highlight, primary){
     } catch(e){ /* leave tr as-is */ }
   }
   const label = primary ? '<div class="match-label">Most related to your question</div>' : '';
+  const vref = esc(a.surah + ' · ' + a.surah_number + ':' + a.ayah_number);
   return '<div class="match-verse">'+
       label+
+      '<div class="match-ref">'+vref+'</div>'+
       '<p class="ar">'+ar+'</p>'+
       '<div class="divider"></div>'+
       '<p class="tr">'+tr+'</p>'+
@@ -79,14 +84,15 @@ function verseCard(a, highlight, reason, opts){
       // IN SEQUENCE: before → matched (boxed) → after, in reading order.
       // Collapsed: only the matched verse shows. Expanded: the surrounding
       // verses appear above and below it so it reads top-to-bottom.
+      // context verses are shown BY DEFAULT (expanded) so nobody has to click.
       body =
         '<div class="seq">'+
-          '<div class="seq-before" hidden>'+ (before ? contextAyahHTML(before) : '') +'</div>'+
+          '<div class="seq-before">'+ (before ? contextAyahHTML(before) : '') +'</div>'+
           matchHTML+
-          '<div class="seq-after" hidden>'+ (after ? contextAyahHTML(after) : '') +'</div>'+
+          '<div class="seq-after">'+ (after ? contextAyahHTML(after) : '') +'</div>'+
         '</div>'+
-        '<button type="button" class="ctx-toggle" aria-expanded="false">'+
-          '<span class="ctx-ic">↕</span><span class="ctx-toggle-tx">Read in context (verses before &amp; after)</span>'+
+        '<button type="button" class="ctx-toggle" aria-expanded="true">'+
+          '<span class="ctx-ic">↕</span><span class="ctx-toggle-tx">Hide surrounding verses</span>'+
         '</button>';
     } else {
       body = matchHTML;
@@ -138,6 +144,16 @@ async function load(){
     const r = await fetch('concepts.json');
     CONCEPTS = await r.json();
   } catch(e){ CONCEPTS = {}; }
+  // famous verses / du'as, findable by their story or description
+  try {
+    const r = await fetch('famous.json');
+    FAMOUS = await r.json();
+  } catch(e){ FAMOUS = {}; }
+  // the curated "Famous" reading collection (grouped)
+  try {
+    const r = await fetch('famous-collection.json');
+    FAMOUS_COLLECTION = await r.json();
+  } catch(e){ FAMOUS_COLLECTION = { groups: [] }; }
   // map each verse ref -> the theme it belongs to (for semantic "why" labels)
   THEME_OF_REF = {};
   for (const [name, c] of Object.entries(CONCEPTS)){
@@ -193,6 +209,39 @@ function renderRefs(box, refList, cap, reasons, cardOpts){
 
 // Ask results get the matched verse boxed/labelled + collapsible context.
 const ASK_OPTS = { context: true, primary: true };
+
+// Famous passages / du'as findable by story or description. Returns the best
+// matching entry's refs + a label, or null. These are PINNED to the top of
+// results because people search for them by name, not by their verse wording.
+function famousMatch(q){
+  const ql = ' ' + q.toLowerCase().replace(/[^a-z' ]+/g,' ') + ' ';
+  let best = null, bestScore = 0;
+  for (const [name, c] of Object.entries(FAMOUS)){
+    let score = 0;
+    for (const phrase of c.match){
+      const p = phrase.toLowerCase();
+      if (ql.includes(' ' + p + ' ') || ql.includes(p)) score += (p.includes(' ') ? 3 : 1);
+    }
+    if (score > bestScore){ bestScore = score; best = { name, refs: c.refs }; }
+  }
+  // require a reasonably strong signal (a multi-word phrase or 2+ cues)
+  return bestScore >= 3 ? best : null;
+}
+
+// Render Ask results from ASK_STATE (famous-pinned + semantic), with "show more".
+function renderAskResults(box){
+  if (!ASK_STATE){ box.innerHTML=''; return; }
+  const { order, reasons, shown } = ASK_STATE;
+  const refs = order.slice(0, shown);
+  renderRefs(box, refs, shown, reasons, ASK_OPTS);
+  if (order.length > shown){
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'show-more';
+    more.textContent = 'Show more verses (' + (order.length - shown) + ' more)';
+    more.addEventListener('click', () => { ASK_STATE.shown += 10; renderAskResults(box); });
+    box.appendChild(more);
+  }
+}
 
 // Title-case a theme name like "parenting & raising children" for display.
 function themeLabel(name){ return name.replace(/\b\w/g, c => c.toUpperCase()); }
@@ -272,27 +321,42 @@ function runAsk(q){
   const comfort = isComfortQuery(myQuery);
   const rankOpts = { boost, demote: FLAG_NARRATIVE, demote2: FLAG_WARNING, comfort };
 
+  const famous = famousMatch(myQuery);
+
   Semantic.warm(DATA)
-    .then(() => Semantic.rank(myQuery, 10, rankOpts))
+    .then(() => Semantic.rank(myQuery, 25, rankOpts))   // fetch extra for "show more"
     .then(results => {
       if ($('ask-input').value.trim() !== myQuery) return; // user moved on
-      // Keep only reasonably relevant matches (use base cosine for the threshold,
-      // so re-ranking boosts don't fake relevance). MiniLM cosine ~0.25+ is on-topic.
       const good = results.filter(r => (r.base != null ? r.base : r.score) >= 0.22);
-      const picks = (good.length ? good : results.slice(0,3)).slice(0, 5);
-      const use   = picks.map(r => r.ref);
-      // Build an honest per-verse reason: name the theme it belongs to (if the
-      // query also touched that theme), plus a meaning-match confidence word.
+      const ranked = (good.length ? good : results.slice(0,3));
+
+      // Build the ordered ref list: famous-passage matches first (pinned),
+      // then the semantic matches, de-duplicated.
       const reasons = {};
-      for (const r of picks){
+      const order = [];
+      const seen = new Set();
+      if (famous){
+        for (const r of famous.refs){
+          if (BY_REF[r] && !seen.has(r)){
+            seen.add(r); order.push(r);
+            reasons[r] = 'This is <b>' + esc(themeLabel(famous.name)) + '</b> <span class="why-sub">· a well-known passage matching your question</span>';
+          }
+        }
+      }
+      for (const r of ranked){
+        if (seen.has(r.ref)) continue; seen.add(r.ref); order.push(r.ref);
         const theme = THEME_OF_REF[r.ref];
         const strength = r.score >= 0.45 ? 'Strongly matches' : r.score >= 0.33 ? 'Closely matches' : 'Relates to';
         reasons[r.ref] = theme
           ? strength + ' the meaning of your question <span class="why-sub">· theme: <b>'+esc(themeLabel(theme))+'</b></span>'
           : strength + ' the meaning of your question';
       }
-      meta.innerHTML = 'Top ' + use.length + ' matches by meaning <span class="smart-note">· on-device, private</span>';
-      renderRefs(box, use, 5, reasons, ASK_OPTS);
+
+      // keep the full list for "show more"; render the first 5
+      ASK_STATE = { order, reasons, shown: 5 };
+      meta.innerHTML = (famous ? 'Found a known passage, plus matches by meaning' : 'Top matches by meaning')
+        + ' <span class="smart-note">· on-device, private</span>';
+      renderAskResults(box);
     })
     .catch(() => {
       // semantic failed — concept results (if any) already shown; otherwise fall back
@@ -427,11 +491,64 @@ function openSurah(num){
   reader.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+/* ---------------- FAMOUS VERSES ---------------- */
+function renderFamousList(){
+  const list = $('famous-list'), reader = $('famous-reader');
+  reader.innerHTML=''; list.innerHTML=''; list.style.display='';
+  const frag = document.createDocumentFragment();
+  (FAMOUS_COLLECTION.groups||[]).forEach(g => {
+    const h = document.createElement('div'); h.className='famous-group-title'; h.textContent = g.title;
+    frag.appendChild(h);
+    const grid = document.createElement('div'); grid.className='famous-grid';
+    (g.items||[]).forEach(it => {
+      const b = document.createElement('button'); b.className='famous-chip';
+      const range = it.refs ? (it.refs.length + ' verses')
+        : (it.from===it.to ? (it.surah+':'+it.from) : (it.surah+':'+it.from+'–'+it.to));
+      b.innerHTML = '<div class="fc-top"><span class="fc-name">'+esc(it.name)+'</span>'+
+          (it.arabic?'<span class="fc-ar" dir="rtl">'+esc(it.arabic)+'</span>':'')+'</div>'+
+        (it.note?'<div class="fc-note">'+esc(it.note)+'</div>':'')+
+        '<div class="fc-ref">'+esc(range)+'</div>';
+      b.onclick = ()=>openFamous(it);
+      grid.appendChild(b);
+    });
+    frag.appendChild(grid);
+  });
+  list.appendChild(frag);
+}
+
+function openFamous(it){
+  const list = $('famous-list'), reader = $('famous-reader');
+  list.style.display='none';
+  reader.innerHTML='';
+  const back = document.createElement('button');
+  back.className='back'; back.textContent='← All famous verses';
+  back.onclick = renderFamousList;
+  reader.appendChild(back);
+  const head = document.createElement('div'); head.className='surah-head';
+  const range = it.refs ? (it.refs.length + ' verses')
+    : (it.from===it.to ? (it.surah+':'+it.from) : (it.surah+':'+it.from+'–'+it.to));
+  head.innerHTML='<h2>'+esc(it.name)+'</h2>'+
+    '<div class="sub">'+esc(range)+(it.note?' · '+esc(it.note):'')+'</div>';
+  reader.appendChild(head);
+  const frag = document.createDocumentFragment();
+  if (it.refs){
+    it.refs.forEach(r => { const a = BY_REF[r]; if (a) frag.appendChild(verseCard(a)); });
+  } else {
+    for (let ay=it.from; ay<=it.to; ay++){
+      const a = BY_REF[it.surah+':'+ay];
+      if (a) frag.appendChild(verseCard(a));
+    }
+  }
+  reader.appendChild(frag);
+  reader.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
 /* ---------------- TABS + wiring ---------------- */
 function showView(v){
   document.querySelectorAll('.view').forEach(sec => sec.hidden = (sec.id !== 'view-'+v));
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view===v)));
   if (v==='surahs' && $('surah-reader').innerHTML==='' && $('surah-list').children.length===0) renderSurahList();
+  if (v==='famous' && $('famous-reader').innerHTML==='' && $('famous-list').children.length===0) renderFamousList();
 }
 
 // Prominent, always-alive status panel for the one-time model setup.

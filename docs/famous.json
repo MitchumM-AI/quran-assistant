@@ -1,0 +1,19 @@
+{
+  "musa's dua for help in madyan": { "match": ["moses prayed","moses asked allah","moses begged","moses dua","musa prayer","moses in need","moses watered the flocks","moses madyan","moses fled","prophet moses asked for help"], "refs": ["28:24"] },
+  "musa asking to open his chest / ease his task": { "match": ["moses expand my chest","moses ease my task","moses speech","untie my tongue","moses before pharaoh prayer"], "refs": ["20:25","20:26","20:27","20:28"] },
+  "yunus's dua in the belly of the whale": { "match": ["yunus","jonah","whale","belly of the fish","prophet in the fish","there is no deity except you","dua of distress"], "refs": ["21:87","21:88"] },
+  "ayub's dua in illness": { "match": ["ayyub","job","affliction touched me","prophet job illness","patience in sickness prophet"], "refs": ["21:83","21:84"] },
+  "zakariyya's dua for a child": { "match": ["zakariya","zachariah","prayer for a child","do not leave me childless","dua for offspring prophet"], "refs": ["21:89","3:38","19:4"] },
+  "ibrahim's dua": { "match": ["abraham prayer","ibrahim dua","make this city safe","prayer of abraham"], "refs": ["14:35","14:40","2:127","2:128"] },
+  "ayat al-kursi (the throne verse)": { "match": ["ayat al kursi","throne verse","ayatul kursi","greatest verse","verse of the throne"], "refs": ["2:255"] },
+  "the last two verses of al-baqarah": { "match": ["last two verses of baqarah","end of surah baqarah","amanar rasul"], "refs": ["2:285","2:286"] },
+  "surah al-fatihah (the opening)": { "match": ["al fatihah","the opening","first surah","guide us to the straight path"], "refs": ["1:1","1:2","1:3","1:4","1:5","1:6","1:7"] },
+  "the light verse": { "match": ["verse of light","allah is the light","ayat an nur","light upon light"], "refs": ["24:35"] },
+  "dua rabbana atina (good in this world and the next)": { "match": ["good in this world and the hereafter","rabbana atina","our lord give us good","dua for both worlds"], "refs": ["2:201"] },
+  "with hardship comes ease": { "match": ["with hardship comes ease","after difficulty ease","verily with hardship","relief after hardship"], "refs": ["94:5","94:6"] },
+  "do not despair of allah's mercy": { "match": ["do not despair of the mercy","never give up hope in allah","allah forgives all sins","dont lose hope mercy"], "refs": ["39:53"] },
+  "allah does not burden a soul beyond capacity": { "match": ["allah does not burden a soul","beyond what it can bear","burden beyond capacity"], "refs": ["2:286"] },
+  "indeed we belong to allah (verse of calamity)": { "match": ["inna lillahi wa inna ilayhi rajiun","we belong to allah","verse when disaster strikes","return to allah calamity"], "refs": ["2:156"] },
+  "the prophet yusuf (joseph) story": { "match": ["joseph story","yusuf and his brothers","prophet joseph dream","yusuf in the well"], "refs": ["12:4","12:101"] },
+  "dua of adam and hawwa (seeking forgiveness)": { "match": ["adam prayer","our lord we have wronged ourselves","dua of adam","adam and eve forgiveness"], "refs": ["7:23"] }
+}
