@@ -25,12 +25,27 @@ function esc(s){
 }
 
 // --- build one verse card from a record (verse text taken verbatim) ---
-function verseCard(a, highlight, reason){
+// neighbour ayah within the SAME surah (verbatim from data), or null at edges
+function neighbourAyah(a, delta){
+  return BY_REF[a.surah_number + ':' + (a.ayah_number + delta)] || null;
+}
+// render one context ayah (before/after) — verbatim, visibly secondary
+function contextAyahHTML(a){
+  if (!a) return '';
+  return '<div class="ctx-ayah">'+
+    '<span class="ctx-ref">'+esc(a.surah_number+':'+a.ayah_number)+'</span>'+
+    '<p class="ctx-ar" lang="ar" dir="rtl">'+esc(a.arabic)+'</p>'+
+    '<p class="ctx-tr">'+esc(a.translation)+'</p>'+
+  '</div>';
+}
+
+// opts: { highlight, reason, context:true, primary:true }
+function verseCard(a, highlight, reason, opts){
+  opts = opts || {};
   const ref = esc(a.reference);
   const ar = esc(a.arabic);
   let tr = esc(a.translation);
   if (highlight){
-    // highlight only within the already-escaped translation, safely
     const h = esc(highlight);
     try {
       const re = new RegExp('(' + h.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig');
@@ -38,18 +53,42 @@ function verseCard(a, highlight, reason){
     } catch(e){ /* leave tr as-is */ }
   }
   const div = document.createElement('div');
-  div.className = 'card';
-  // "Why this verse" relevance line — explains WHY the verse was chosen for
-  // the question. It describes the match only; it never alters verse text.
+  div.className = 'card' + (opts.primary ? ' card-primary' : '');
+  // "Why this verse" relevance line — explains WHY the verse was chosen.
   const why = reason
     ? '<div class="why"><span class="why-ic">✦</span><span class="why-tx">'+reason+'</span></div>'
     : '';
+  // the matched verse itself, boxed and labelled when primary
+  const matchLabel = opts.primary
+    ? '<div class="match-label">Most related to your question</div>' : '';
+  const verseBlock =
+    '<div class="match-verse">'+
+      matchLabel+
+      '<p class="ar">'+ar+'</p>'+
+      '<div class="divider"></div>'+
+      '<p class="tr">'+tr+'</p>'+
+    '</div>';
+
+  // collapsible before/after context (verbatim neighbouring ayahs)
+  let ctx = '';
+  if (opts.context){
+    const before = neighbourAyah(a, -1), after = neighbourAyah(a, +1);
+    if (before || after){
+      ctx = '<details class="ctx">'+
+        '<summary><span class="ctx-ic">↕</span>Show the verses before &amp; after</summary>'+
+        '<div class="ctx-body">'+
+          (before ? '<div class="ctx-tag">Before</div>'+contextAyahHTML(before) : '')+
+          (after  ? '<div class="ctx-tag">After</div>'+contextAyahHTML(after)   : '')+
+        '</div>'+
+      '</details>';
+    }
+  }
+
   div.innerHTML =
     '<span class="ref" data-ref="'+esc(a.surah_number+':'+a.ayah_number)+'">'+ref+'</span>'+
     why+
-    '<p class="ar">'+ar+'</p>'+
-    '<div class="divider"></div>'+
-    '<p class="tr">'+tr+'</p>'+
+    verseBlock+
+    ctx+
     '<div class="sm"><span class="dot"></span>Rendered verbatim · Saheeh International</div>';
   return div;
 }
@@ -114,17 +153,21 @@ function scoreConcept(q, concept){
 
 // --- render a list of "s:a" refs as verse cards (always verbatim) ---
 // `reasons` (optional): map of ref -> short "why this matches" string.
-function renderRefs(box, refList, cap, reasons){
+// `cardOpts` (optional): { context, primary } passed to each verseCard.
+function renderRefs(box, refList, cap, reasons, cardOpts){
   box.innerHTML='';
   const seen = new Set(); const frag = document.createDocumentFragment();
   let n = 0;
   for (const r of refList){
     if (seen.has(r)) continue; seen.add(r);
     const a = BY_REF[r];
-    if (a){ frag.appendChild(verseCard(a, null, reasons ? reasons[r] : null)); if (++n >= (cap||6)) break; }
+    if (a){ frag.appendChild(verseCard(a, null, reasons ? reasons[r] : null, cardOpts)); if (++n >= (cap||6)) break; }
   }
   box.appendChild(frag);
 }
+
+// Ask results get the matched verse boxed/labelled + collapsible context.
+const ASK_OPTS = { context: true, primary: true };
 
 // Title-case a theme name like "parenting & raising children" for display.
 function themeLabel(name){ return name.replace(/\b\w/g, c => c.toUpperCase()); }
@@ -181,7 +224,7 @@ function runAsk(q){
       return;
     }
     meta.textContent = 'Theme' + (cm.names.length>1?'s':'') + ': ' + cm.names.join(' · ');
-    renderRefs(box, cm.refs, 6, cm.reasons);
+    renderRefs(box, cm.refs, 5, cm.reasons, ASK_OPTS);
     return;
   }
 
@@ -190,7 +233,7 @@ function runAsk(q){
   if (cm.refs.length){
     meta.innerHTML = 'Theme' + (cm.names.length>1?'s':'') + ': ' + esc(cm.names.join(' · ')) +
       ' <span class="smart-note">· refining by meaning…</span>';
-    renderRefs(box, cm.refs, 6, cm.reasons);
+    renderRefs(box, cm.refs, 5, cm.reasons, ASK_OPTS);
   } else {
     meta.innerHTML = '<span class="smart-note">Understanding your question…</span>';
     box.innerHTML = '<p class="empty">Reading the meaning of your question…</p>';
@@ -211,7 +254,7 @@ function runAsk(q){
       // Keep only reasonably relevant matches (use base cosine for the threshold,
       // so re-ranking boosts don't fake relevance). MiniLM cosine ~0.25+ is on-topic.
       const good = results.filter(r => (r.base != null ? r.base : r.score) >= 0.22);
-      const picks = (good.length ? good : results.slice(0,3)).slice(0, 8);
+      const picks = (good.length ? good : results.slice(0,3)).slice(0, 5);
       const use   = picks.map(r => r.ref);
       // Build an honest per-verse reason: name the theme it belongs to (if the
       // query also touched that theme), plus a meaning-match confidence word.
@@ -223,8 +266,8 @@ function runAsk(q){
           ? strength + ' the meaning of your question <span class="why-sub">· theme: <b>'+esc(themeLabel(theme))+'</b></span>'
           : strength + ' the meaning of your question';
       }
-      meta.innerHTML = 'Matched by meaning <span class="smart-note">· on-device, private</span>';
-      renderRefs(box, use, 7, reasons);
+      meta.innerHTML = 'Top ' + use.length + ' matches by meaning <span class="smart-note">· on-device, private</span>';
+      renderRefs(box, use, 5, reasons, ASK_OPTS);
     })
     .catch(() => {
       // semantic failed — concept results (if any) already shown; otherwise fall back
