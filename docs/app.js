@@ -11,6 +11,8 @@ let BY_SURAH = {};      // surah_number -> [ayahs]
 let SURAHS = [];        // [{num,name,arabic,meaning,type,count}]
 let CONCEPTS = {};      // topic -> {match:[...], refs:[...]}
 let THEME_OF_REF = {};  // "s:a" -> theme name (for semantic "why" labels)
+let FLAG_NARRATIVE = new Set();  // narrative/dialogue verses (down-rank for comfort)
+let FLAG_WARNING   = new Set();  // warning/punishment verses (down-rank for comfort)
 let READY = false;
 
 const $ = (id) => document.getElementById(id);
@@ -77,6 +79,15 @@ async function load(){
   for (const [name, c] of Object.entries(CONCEPTS)){
     for (const ref of (c.refs||[])){ if (!THEME_OF_REF[ref]) THEME_OF_REF[ref] = name; }
   }
+  // context flags: verses whose CONTEXT makes them wrong to serve as comfort
+  // (narrative/dialogue, or warning/punishment). Used only to re-rank, never
+  // to alter verse text. Best-effort — app works fine without it.
+  try {
+    const f = await fetch('context-flags.json');
+    const flags = await f.json();
+    FLAG_NARRATIVE = new Set(flags.narrative || []);
+    FLAG_WARNING   = new Set(flags.warning   || []);
+  } catch(e){ FLAG_NARRATIVE = new Set(); FLAG_WARNING = new Set(); }
   READY = true;
 }
 
@@ -117,6 +128,20 @@ function renderRefs(box, refList, cap, reasons){
 
 // Title-case a theme name like "parenting & raising children" for display.
 function themeLabel(name){ return name.replace(/\b\w/g, c => c.toUpperCase()); }
+
+// Is the user seeking comfort / personal guidance (vs a factual lookup)?
+// When true, we down-rank narrative & warning verses so a story-quote or a
+// punishment verse isn't served as emotional comfort.
+function isComfortQuery(q){
+  const s = ' ' + q.toLowerCase() + ' ';
+  const cues = ['feel','feeling','anxious','anxiety','worried','worry','scared','afraid',
+    'fear','sad','sadness','depress','lonely','alone','grief','grieving','loss','lost',
+    'hurt','pain','stress','overwhelm','struggl','suffer','hopeless','despair','angry',
+    'guilt','ashamed','forgive','patien','hardship','difficult','cope','coping','deal with',
+    'help me','how do i','how can i','going through','heartbroken','tired','exhausted',
+    'comfort','peace','calm','ease','reassur','guidance','guide me','what should i do'];
+  return cues.some(c => s.includes(c));
+}
 
 // --- concept-matcher result (instant keyword themes; always available) ---
 // Returns names, ordered refs, and a per-ref reason explaining the match.
@@ -172,13 +197,21 @@ function runAsk(q){
   }
 
   const myQuery = q;
+  // Re-ranking signals: boost the hand-vetted verses for any theme this query
+  // touches, and (for comfort/guidance questions) down-rank narrative/dialogue
+  // and warning/punishment verses so a story-quote isn't served as comfort.
+  const boost = new Set(cm.refs);  // hand-vetted verses for the matched theme(s)
+  const comfort = isComfortQuery(myQuery);
+  const rankOpts = { boost, demote: FLAG_NARRATIVE, demote2: FLAG_WARNING, comfort };
+
   Semantic.warm(DATA)
-    .then(() => Semantic.rank(myQuery, 8))
+    .then(() => Semantic.rank(myQuery, 10, rankOpts))
     .then(results => {
       if ($('ask-input').value.trim() !== myQuery) return; // user moved on
-      // Keep only reasonably relevant matches; MiniLM cosine ~0.25+ is on-topic.
-      const good = results.filter(r => r.score >= 0.22);
-      const picks = good.length ? good : results.slice(0,3);
+      // Keep only reasonably relevant matches (use base cosine for the threshold,
+      // so re-ranking boosts don't fake relevance). MiniLM cosine ~0.25+ is on-topic.
+      const good = results.filter(r => (r.base != null ? r.base : r.score) >= 0.22);
+      const picks = (good.length ? good : results.slice(0,3)).slice(0, 8);
       const use   = picks.map(r => r.ref);
       // Build an honest per-verse reason: name the theme it belongs to (if the
       // query also touched that theme), plus a meaning-match confidence word.
@@ -394,6 +427,21 @@ function wireSemanticStatus(){
         startHeartbeatMsg(d.done.toLocaleString() + ' of ' + d.total.toLocaleString() + ' verses');
         break;
       }
+
+      case 'model-ready':
+        // The question-embedding model finished loading (first search). Show a
+        // brief "ready" then dismiss — fixes the panel sticking at 100%.
+        stopHeartbeat();
+        show();
+        panel.classList.add('done');
+        panel.classList.remove('indeterminate');
+        elTitle.textContent = 'Smart search is ready';
+        elMsg.textContent = 'Finding the verses that match your question…';
+        elPct.textContent = '';
+        elFill.style.width = '100%';
+        elHint.textContent = 'This was a one-time setup. From now on it is instant and works offline.';
+        setTimeout(()=>{ panel.hidden = true; }, 3500);
+        break;
 
       case 'ready':
         stopHeartbeat();
