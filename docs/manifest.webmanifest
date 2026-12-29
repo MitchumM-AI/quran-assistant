@@ -1,7 +1,7 @@
 {
   "id": "/quran-assistant/",
   "name": "Quran AI Assistant",
-  "short_name": "Quran AI",
+  "short_name": "Quran AI Assistant",
   "description": "Free, offline Quran reference — exact Saheeh International translations.",
   "start_url": "./index.html",
   "scope": "./",
