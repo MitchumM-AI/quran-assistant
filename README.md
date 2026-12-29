@@ -141,6 +141,10 @@ quran-assistant/
 │   │   ├── verse-embeddings.json          # PRE-COMPUTED verse vectors (fast start)
 │   │   └── models/Xenova/all-MiniLM-L6-v2 # the embedding model (config, tokenizer, ONNX)
 │   └── data/quran.json     # app's copy of the dataset
+├── android-app/            # Capacitor project → build a fully-offline Android APK
+│   ├── capacitor.config.json  # wraps ../docs; app id + name
+│   ├── package.json           # Capacitor 6 + build scripts
+│   └── README.md              # how to build the APK and sideload it
 ├── scripts/
 │   ├── build_json.py           # Rebuilds quran.json from the source chunks
 │   ├── fetch_model.ps1         # One-time: download the model files into docs/vendor/models
@@ -196,11 +200,12 @@ confirms all 6,236 ayahs are present and correctly numbered.
 
 ## Roadmap
 
-- [x] **Phase 1 — Verified core:** complete, audited dataset + reference tooling
-- [x] **Phase 2 — Web app (PWA):** live, offline-first, installable; Ask / Search / Look up / Surahs
-- [ ] **Phase 3 — Native iOS & Android:** cross-platform app (React Native / Expo), both app stores
-- [x] **Phase 4 — On-device semantic search:** an embedding model finds verses by *meaning* in the browser (private, offline). Pre-computed index for fast start; curated-first + context-aware re-ranking; each result explains *why* it matched and shows the verses before & after. Verse text still rendered from data, never generated.
-- [ ] **Phase 5 — Optional commentary:** a small on-device LLM writes short, clearly-labelled *commentary* only — never the translation itself; semantic search carries over to the native apps
+- [x] **Phase 1 — Verified core:** complete, audited dataset (6,236 ayahs) + reference tooling.
+- [x] **Phase 2 — Web app (PWA):** live, offline-first, installable; Ask / Famous / Search / Look up / Surahs; light & dark mode.
+- [x] **Phase 3 — On-device AI (semantic search):** an embedding model finds verses by *meaning*, entirely in the browser — private, self-hosted, offline. Pre-computed index for fast start; curated-first + context-aware re-ranking; famous passages findable by their story; each result explains *why* it matched and shows the verse in sequence (before → matched → after). Verse text still rendered from data, never generated.
+- [ ] **Phase 4 — Direct Android app (APK):** *in progress.* A fully self-contained Android app (via Capacitor, in [`android-app/`](android-app/)) with the AI model, verses and runtime all bundled inside — installs and runs 100% offline, distributed as a direct-download APK (no app store needed).
+- [ ] **Phase 5 — iOS & app stores:** the same bundled app for iOS; optional store distribution.
+- [ ] **Phase 6 — Optional on-device commentary:** a small local LLM writes short, clearly-labelled *commentary* only — never the translation itself.
 
 ---
 
