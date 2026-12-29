@@ -696,9 +696,32 @@ function wireTheme(){
   btn.addEventListener('click', () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light'));
 }
 
+// Show the "Add to Home Screen" hint only on iOS Safari, when not already
+// installed, and only if the user hasn't dismissed it.
+function wireIosInstall(){
+  const banner = $('ios-install');
+  if (!banner) return;
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+  const isStandalone = window.navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('ios-install-dismissed') === '1'; } catch(e){}
+  if (isIOS && !isStandalone && !dismissed){
+    banner.hidden = false;
+  }
+  const close = $('ib-close');
+  if (close) close.addEventListener('click', () => {
+    banner.hidden = true;
+    try { localStorage.setItem('ios-install-dismissed', '1'); } catch(e){}
+  });
+}
+
 function wire(){
   document.querySelectorAll('.tab').forEach(t => t.onclick = ()=>showView(t.dataset.view));
   wireTheme();
+  wireIosInstall();
 
   $('ask-btn').onclick = ()=>runAsk($('ask-input').value);
   $('ask-input').addEventListener('keydown', e => { if (e.key==='Enter') runAsk(e.target.value); });

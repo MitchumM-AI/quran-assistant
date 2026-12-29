@@ -7,3 +7,5 @@ android/
 *.apk
 *.aab
 .gradle/
+ios/
+*.ipa

@@ -79,6 +79,19 @@
 </nav>
 
 <main id="main" class="wrap">
+  <!-- Install hint (shown only on iOS Safari when not yet installed) -->
+  <div id="ios-install" class="install-banner" hidden>
+    <button class="ib-close" id="ib-close" type="button" aria-label="Dismiss">×</button>
+    <div class="ib-body">
+      <span class="ib-ic" aria-hidden="true">📲</span>
+      <div>
+        <b>Install on your iPhone</b> — add it to your Home Screen to use it like an app, fully offline.
+        <div class="ib-steps">Tap <span class="ib-share" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3l4 4-1.4 1.4L13 6.8V15h-2V6.8L9.4 8.4 8 7l4-4z" fill="currentColor"/><path d="M5 11h3v2H6v6h12v-6h-2v-2h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
+        </span> (Share) → <b>Add to Home Screen</b></div>
+      </div>
+    </div>
+  </div>
   <!-- ASK (concept / situation matching) -->
   <section id="view-ask" class="view">
     <div class="field">
@@ -156,6 +169,7 @@
     <p class="mission">The Quran AI Assistant was built to make the words of the Qur'an easy to reach for anyone, anywhere — to ask a question in your own words and be guided, by meaning, to relevant ayahs, with the translation shown exactly as the source has it. The AI that understands your question runs entirely on your own device.</p>
     <p>It is <b>free for everyone, forever</b> — no ads, no tracking, no accounts, no payment, ever. It works fully offline once installed. It was created as <i>sadaqah jariyah</i> (ongoing charity), in the hope of lasting benefit.</p>
     <p class="get-app"><a href="https://github.com/MitchumM-AI/quran-assistant/releases/latest" target="_blank" rel="noopener">📱 Get the Android app</a></p>
+    <p class="get-app-note">On <b>iPhone</b>: open this page in Safari, tap <b>Share</b> → <b>Add to Home Screen</b> to install it as an app.</p>
     <p class="by">Built by <b>Mitchum Mohamed</b>. Open source under the MIT License.</p>
   </section>
 
