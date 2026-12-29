@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.mitchumm.quranassistant",
+  "appName": "Quran AI Assistant",
+  "webDir": "../docs",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
