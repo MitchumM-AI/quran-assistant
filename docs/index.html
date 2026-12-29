@@ -79,6 +79,18 @@
 </nav>
 
 <main id="main" class="wrap">
+  <!-- Update notice (shown only in the installed Android app when a newer APK exists) -->
+  <div id="app-update" class="install-banner update-banner" hidden>
+    <button class="ib-close" id="au-close" type="button" aria-label="Dismiss">×</button>
+    <div class="ib-body">
+      <span class="ib-ic" aria-hidden="true">⬆️</span>
+      <div>
+        <b>A new version is available</b> (<span id="au-ver">v1.0.1</span>).
+        <div class="ib-steps"><a id="au-link" href="https://github.com/MitchumM-AI/quran-assistant/releases/latest" target="_blank" rel="noopener">Download the update</a> and open it to install over the current app.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Install hint (shown only on iOS Safari when not yet installed) -->
   <div id="ios-install" class="install-banner" hidden>
     <button class="ib-close" id="ib-close" type="button" aria-label="Dismiss">×</button>

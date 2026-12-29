@@ -5,6 +5,12 @@
  */
 'use strict';
 
+// The APK release this web build is paired with. Bump this whenever you build
+// and publish a NEW APK to GitHub Releases, so installed apps on an older APK
+// are told a shell update is available. (Web-only updates need no bump — they
+// reach everyone automatically.)
+const APK_RELEASE = 'v1.0.1';
+
 let DATA = [];          // all ayah records
 let BY_REF = {};        // "s:a" -> ayah
 let BY_SURAH = {};      // surah_number -> [ayahs]
@@ -718,10 +724,55 @@ function wireIosInstall(){
   });
 }
 
+// Compare two "v1.2.3" version strings. Returns true if `a` is newer than `b`.
+function versionNewer(a, b){
+  const pa = String(a).replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0);
+  const pb = String(b).replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0);
+  for (let i=0;i<Math.max(pa.length,pb.length);i++){
+    if ((pa[i]||0) > (pb[i]||0)) return true;
+    if ((pa[i]||0) < (pb[i]||0)) return false;
+  }
+  return false;
+}
+
+// Only inside the installed Android app, check if a newer APK was released and,
+// if so, show a gentle "update available" banner linking to the download.
+function wireAppUpdateCheck(){
+  const banner = $('app-update');
+  if (!banner) return;
+  // Only relevant to the installed Android app (TWA), not the browser/iOS PWA.
+  const isAndroidApp = document.referrer.startsWith('android-app://') ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches &&
+     /Android/.test(navigator.userAgent||''));
+  if (!isAndroidApp) return;
+  let dismissed = '';
+  try { dismissed = localStorage.getItem('update-dismissed') || ''; } catch(e){}
+  // ask GitHub for the latest release (best-effort; silent on any failure)
+  fetch('https://api.github.com/repos/MitchumM-AI/quran-assistant/releases/latest', { headers: { 'Accept':'application/vnd.github+json' } })
+    .then(r => r.ok ? r.json() : null)
+    .then(rel => {
+      if (!rel || !rel.tag_name) return;
+      const latest = rel.tag_name;
+      if (versionNewer(latest, APK_RELEASE) && dismissed !== latest){
+        const link = $('au-link');
+        if (link) link.href = rel.html_url || 'https://github.com/MitchumM-AI/quran-assistant/releases/latest';
+        const ver = $('au-ver'); if (ver) ver.textContent = latest;
+        banner.hidden = false;
+        const close = $('au-close');
+        if (close) close.addEventListener('click', () => {
+          banner.hidden = true;
+          try { localStorage.setItem('update-dismissed', latest); } catch(e){}
+        });
+      }
+    })
+    .catch(()=>{});
+}
+
 function wire(){
   document.querySelectorAll('.tab').forEach(t => t.onclick = ()=>showView(t.dataset.view));
   wireTheme();
   wireIosInstall();
+  wireAppUpdateCheck();
 
   $('ask-btn').onclick = ()=>runAsk($('ask-input').value);
   $('ask-input').addEventListener('keydown', e => { if (e.key==='Enter') runAsk(e.target.value); });
