@@ -16,6 +16,13 @@ internet:
 
 Once installed it opens like any app, fully offline. No account, no ads, no tracking.
 
+### 📱 Or download the Android app (APK)
+
+Prefer a direct install? **[⬇ Download the latest Android app](https://github.com/MitchumM-AI/quran-assistant/releases/latest)**
+
+Download the `.apk`, open it on your phone, allow installing from this source if asked,
+and tap Install. Works fully offline. *(An iOS app and app-store versions are on the roadmap.)*
+
 ## How to use it
 
 |      Tab      | What it does |
