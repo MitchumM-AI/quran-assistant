@@ -241,9 +241,13 @@ if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (refreshing) return; refreshing = true; window.location.reload();
       });
-      // Periodically check for an updated service worker.
-      reg.addEventListener('updatefound', () => {});
-      setInterval(() => reg.update().catch(()=>{}), 60 * 60 * 1000);
+      // Check for an update right away, and again whenever the app is reopened
+      // or regains focus — so returning users get the latest without waiting.
+      const check = () => reg.update().catch(()=>{});
+      check();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      window.addEventListener('focus', check);
+      setInterval(check, 30 * 60 * 1000);
     }).catch(()=>{});
   });
 }
