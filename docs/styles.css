@@ -364,6 +364,10 @@ mark{background:color-mix(in srgb, var(--gold-200) 55%, transparent);color:inher
 .install-banner b{color:var(--accent-deep)}
 :root:not([data-theme="light"]) .install-banner b{color:var(--gold-400)}
 .install-banner .ib-steps{margin-top:5px;color:var(--ink-3)}
+.install-banner .ib-steps a{color:var(--gold-600);font-weight:600}
+:root:not([data-theme="light"]) .install-banner .ib-steps a{color:var(--gold-400)}
+.update-banner{border-color:var(--green-600);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--green-600) 14%,var(--surface)),var(--surface))}
 .install-banner .ib-share{display:inline-flex;vertical-align:-3px;color:var(--gold-600);margin:0 1px}
 .install-banner .ib-close{position:absolute;top:8px;right:10px;width:26px;height:26px;border:none;
   background:transparent;color:var(--ink-3);font-size:20px;line-height:1;cursor:pointer;border-radius:50%}
