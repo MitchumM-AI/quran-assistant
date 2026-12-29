@@ -1,10 +1,15 @@
 {
+  "id": "/quran-assistant/",
   "name": "Quran AI Assistant",
   "short_name": "Quran AI",
   "description": "Free, offline Quran reference — exact Saheeh International translations.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "books", "lifestyle"],
   "background_color": "#faf8f3",
   "theme_color": "#0f6e56",
   "icons": [
@@ -17,7 +22,33 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ask a question",
+      "short_name": "Ask",
+      "url": "./index.html?tab=ask",
+      "description": "Find verses by meaning"
+    },
+    {
+      "name": "Famous verses",
+      "short_name": "Famous",
+      "url": "./index.html?tab=famous",
+      "description": "Beloved verses, surahs and du'as"
+    },
+    {
+      "name": "Browse surahs",
+      "short_name": "Surahs",
+      "url": "./index.html?tab=surahs",
+      "description": "Read all 114 surahs"
     }
   ]
 }
