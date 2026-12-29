@@ -738,6 +738,11 @@ function wire(){
 
 (async function init(){
   wire();
+  // Open a specific tab when launched from a home-screen shortcut (?tab=…)
+  try {
+    const tab = new URLSearchParams(location.search).get('tab');
+    if (['ask','famous','search','lookup','surahs'].includes(tab)) showView(tab);
+  } catch(e){}
   $('ask-results').innerHTML = '<p class="empty">Loading the Quran…</p>';
   try{
     await load();
