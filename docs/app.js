@@ -674,8 +674,31 @@ function wireSemanticStatus(){
   function startHeartbeatMsg(baseMsg){ startHeartbeat(baseMsg); }
 }
 
+// Light / dark theme toggle (default follows the system; choice is remembered).
+function currentTheme(){
+  const set = document.documentElement.getAttribute('data-theme');
+  if (set === 'light' || set === 'dark') return set;
+  return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('theme', theme); } catch(e){}
+  // keep the browser UI colour in step with the theme
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#0f6e56' : '#06352c');
+  const btn = $('theme-toggle');
+  if (btn) btn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+}
+function wireTheme(){
+  const btn = $('theme-toggle');
+  if (!btn) return;
+  applyTheme(currentTheme());
+  btn.addEventListener('click', () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light'));
+}
+
 function wire(){
   document.querySelectorAll('.tab').forEach(t => t.onclick = ()=>showView(t.dataset.view));
+  wireTheme();
 
   $('ask-btn').onclick = ()=>runAsk($('ask-input').value);
   $('ask-input').addEventListener('keydown', e => { if (e.key==='Enter') runAsk(e.target.value); });
