@@ -9,7 +9,7 @@
 // and publish a NEW APK to GitHub Releases, so installed apps on an older APK
 // are told a shell update is available. (Web-only updates need no bump — they
 // reach everyone automatically.)
-const APK_RELEASE = 'v1.0.1';
+const APK_RELEASE = 'v1.0.0';
 
 let DATA = [];          // all ayah records
 let BY_REF = {};        // "s:a" -> ayah

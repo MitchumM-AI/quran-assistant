@@ -205,6 +205,27 @@ confirms all 6,236 ayahs are present and correctly numbered.
 
 ---
 
+## Updating & releasing (for the maintainer)
+
+**Content and feature changes reach everyone automatically.** The Android app loads the
+live site, so pushing to `main` updates every installed app on next open — no new APK, no
+reinstall. The service worker checks for updates on launch and on focus.
+
+**Only "shell" changes need a new APK** (app icon, splash/background colour, name, Android
+config). To release one:
+
+1. Rebuild the APK (via PWABuilder or the Capacitor project in [`android-app/`](android-app/)).
+   **Sign it with the same keystore every time** — a different signature forces users to
+   uninstall first. Keep `signing.keystore` and its password backed up safely; losing it
+   means you can never update the app again.
+2. Bump the version (e.g. `1.0.1`) and version code when building.
+3. Publish it on the [Releases](https://github.com/MitchumM-AI/quran-assistant/releases) page
+   (tag it, attach the APK).
+4. Set `APK_RELEASE` in `docs/app.js` to the new tag and push, so the installed app shows a
+   "new version available" notice to anyone on an older APK.
+
+---
+
 ## Roadmap
 
 - [x] **Phase 1 — Verified core:** complete, audited dataset (6,236 ayahs) + reference tooling.
