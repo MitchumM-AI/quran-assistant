@@ -49,7 +49,10 @@ The things most worth reporting:
   data to be sent off-device. The app is designed so **nothing leaves the device**; a
   report that shows otherwise is a genuine security issue.
 - **Supply-chain concerns** in the libraries the app loads (e.g. the in-browser model
-  runtime).
+  runtime), which are self-hosted in `docs/vendor/`.
+- **Android app (APK) integrity** — the official APK is published only on this repository's
+  [Releases](https://github.com/MitchumM-AI/quran-assistant/releases) page and is signed.
+  A modified or re-signed APK distributed elsewhere is not ours; reports of such are welcome.
 
 ### Out of scope
 

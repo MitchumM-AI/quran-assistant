@@ -24,7 +24,8 @@ The Ask tab finds verses by **meaning** using an on-device embedding model
 
 1. `docs/semantic.js` loads a **pre-computed** verse index (`docs/vendor/verse-embeddings.json`)
    and embeds the user's *question* locally.
-2. It ranks verses by cosine similarity, then `docs/app.js` re-ranks: curated verses
+2. It ranks verses by cosine similarity, then `docs/app.js` re-ranks: famous passages
+   matched by their story (`docs/famous.json`) are pinned to the top, curated verses
    (`docs/concepts.json`) are boosted, and context-unfit verses (`docs/context-flags.json`)
    are down-ranked for comfort questions.
 3. `app.js` renders the matched verses **verbatim from `quran.json`**, plus a short note on
