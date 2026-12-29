@@ -10,8 +10,8 @@
   "lang": "en",
   "dir": "ltr",
   "categories": ["education", "books", "lifestyle"],
-  "background_color": "#faf8f3",
-  "theme_color": "#0f6e56",
+  "background_color": "#073b32",
+  "theme_color": "#0a4b3f",
   "icons": [
     {
       "src": "icon-192.png",
