@@ -1,0 +1,9 @@
+# Capacitor / Android build artifacts — regenerated locally
+node_modules/
+android/
+!capacitor.config.json
+
+# build outputs
+*.apk
+*.aab
+.gradle/
