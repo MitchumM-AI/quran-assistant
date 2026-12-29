@@ -1,5 +1,9 @@
 /* ===== Quran AI Assistant — Islamic design system ===== */
+/* Opt out of WebView/OS "force dark" so our own palette is used as authored
+   (force-dark auto-tints the green to a muddy brown on some phones). */
+html{color-scheme:light dark}
 :root{
+  color-scheme:light dark;
   --green-900:#073b32; --green-800:#0a4b3f; --green-700:#0f6e56; --green-600:#157a60;
   --gold-600:#b8891f; --gold-500:#c9a227; --gold-400:#d9bb55; --gold-200:#ecd9a0;
   --ivory:#f8f3e7; --ivory-2:#fbf8ef; --cream-card:#fffdf8;
