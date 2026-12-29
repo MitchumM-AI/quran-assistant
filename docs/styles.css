@@ -250,7 +250,15 @@ input:focus{outline:none;border-color:var(--gold-500);
 :root:not([data-theme="light"]) .card .match-ref{color:var(--gold-400)}
 
 /* ===== Famous verses tab ===== */
-.famous-intro{font-size:14px;color:var(--ink-2);margin:0 2px 16px;line-height:1.5}
+.famous-head{text-align:center;margin:2px 0 6px}
+.famous-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;font-weight:600;
+  color:var(--accent-deep);margin:0;line-height:1.15}
+:root[data-theme="light"] .famous-title{color:var(--green-800)}
+:root:not([data-theme="light"]) .famous-title{color:var(--gold-400)}
+.famous-sub{font-family:"Scheherazade New","Amiri",serif;font-size:18px;color:var(--gold-600);
+  margin:3px 0 0;letter-spacing:.5px}
+:root:not([data-theme="light"]) .famous-sub{color:var(--gold-500)}
+.famous-intro{font-size:14px;color:var(--ink-2);margin:10px 2px 18px;line-height:1.5;text-align:center}
 .famous-group-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:600;
   color:var(--accent-deep);margin:18px 2px 10px;padding-bottom:6px;
   border-bottom:1px solid var(--line-strong)}
