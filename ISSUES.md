@@ -1,82 +1,71 @@
-# Starter Issues / Roadmap
+# Contributor Tasks
 
-These are the first tasks for new contributors. Each can be opened as a GitHub
-Issue. Labels suggested in brackets.
+Ways to help the Quran AI Assistant. Each can be opened as a GitHub Issue —
+labels suggested in brackets. New contributors welcome.
 
----
-
-## Onboarding
-
-### 1. Introduce yourself & pick a role  `[good-first-issue]`
-Open an issue telling us your name, strongest skills, and roughly how much time
-you can give. We'll help you pick a first task.
-
-### 2. Clone the repo and run the verifier  `[good-first-issue]`
-Clone the project, run `python scripts/verify_counts.py`, and confirm you get a
-passing result (all 6,236 ayahs). Comment with your output.
+**The one rule that governs everything:** verse text (Arabic + translation) is
+always rendered **verbatim** from `data/quran.json`. No AI model, and no code,
+may generate, rewrite, or alter scripture. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-## Phase 2 — Web app (PWA)  `[phase-2]`
+## Onboarding  `[good-first-issue]`
 
-### 3. Scaffold the PWA shell  `[phase-2] [front-end]`
-Create a minimal offline-first web app skeleton (plain HTML/CSS/JS or a light
-framework — team's choice). It must load `data/quran.json` locally and work with
-no network connection. No AI, no backend.
-
-### 4. Verse detail view  `[phase-2] [front-end]`
-Given a surah:ayah reference, render the Arabic + Saheeh International translation
-**read directly from `quran.json`**. This is the core accuracy-critical screen.
-
-### 5. Surah:ayah lookup  `[phase-2] [front-end]`
-Input a reference (e.g. `2:255` or `Al-Baqarah 255`) and show that verse. Use the
-`lookup_keys` field in the data.
-
-### 6. Keyword search  `[phase-2] [front-end]`
-Search translations by keyword, return matching ayahs. Client-side only.
-
-### 7. Read a full surah  `[phase-2] [front-end]`
-List all ayahs of a surah in order, with a surah picker.
-
-### 8. Make it installable (PWA manifest + service worker)  `[phase-2] [front-end]`
-Add a web app manifest and a service worker so the app installs to a phone home
-screen and works fully offline.
+- **Introduce yourself & pick a task.** Open an issue with your skills and rough
+  availability; we'll help you pick a first one.
+- **Run the verifier.** Clone the repo, run `python scripts/verify_counts.py`,
+  and confirm a passing result (all 6,236 ayahs). Comment with your output.
 
 ---
 
-## Quality / accuracy  `[qa]`
+## Search quality  `[ai] [priority]`
 
-### 9. Automated accuracy test  `[qa] [priority]`
-A test that compares every rendered verse against `data/quran.json` and fails the
-build on any mismatch. This must pass before anything ships. Non-negotiable gate.
+The "Ask" tab finds verses by meaning (on-device embeddings) with curated-first
+re-ranking. The biggest ongoing improvement is **retrieval quality**.
 
-### 10. Accessibility pass  `[qa] [ui-ux]`
-Keyboard navigation, screen-reader labels, sufficient contrast, scalable text,
-correct RTL handling for Arabic.
-
----
-
-## Design  `[ui-ux]`
-
-### 11. Reading experience & Arabic typography  `[ui-ux]`
-Choose an Uthmani-capable Arabic webfont, set line height/spacing for comfortable
-reading, and design light/dark themes.
-
----
-
-## Phase 3 — Native apps  `[phase-3]`
-
-### 12. Evaluate React Native / Expo setup  `[phase-3] [mobile]`
-Stand up a React Native (Expo) project that reuses the PWA's data and logic. Goal:
-one codebase, both stores.
-
-### 13. App-store prep  `[phase-3] [release]`
-Document what's needed for Google Play + App Store submission (accounts, listing
-assets, review requirements, free-app setup).
+- **Expand the curated theme map** (`docs/concepts.json`) — add life situations
+  and validated verse references so vetted answers lead. Every ref must exist in
+  the data (the build check enforces this).
+- **Expand the famous-passage map** (`docs/famous.json`) — add beloved verses and
+  du'as searchable by their story/description (e.g. a prophet's prayer), with more
+  natural phrasings so people find them.
+- **Improve the context flags** (`docs/context-flags.json`) — refine which verses
+  are down-ranked as comfort answers (narrative/dialogue, warning/punishment), so
+  a story-quote is never served as emotional comfort.
+- **Report bad matches.** Open an issue with the query and the verse that should
+  (or shouldn't) have appeared — real examples drive the tuning.
 
 ---
 
-## Docs  `[docs]`
+## Accuracy & QA  `[qa]`
 
-### 14. Contributor onboarding guide  `[docs] [good-first-issue]`
-Expand setup docs with screenshots and a "your first PR" walkthrough.
+- **Automated accuracy test** `[priority]` — a test that compares every rendered
+  verse against `data/quran.json` and fails on any mismatch. A non-negotiable gate.
+- **Accessibility pass** — keyboard navigation, screen-reader labels, contrast,
+  scalable text, correct RTL handling for Arabic.
+
+---
+
+## Native & distribution  `[mobile] [release]`
+
+- **iOS App Store** — build the iOS app (Capacitor project in `android-app/`) via a
+  Mac or cloud-Mac CI, prepare the store listing, and pass App Review.
+- **Google Play** — publish the fully-bundled (Capacitor) build to Play, with a
+  privacy policy, data-safety declaration, and content rating.
+- **Translations of the UI** — the interface strings (not the Qur'an text) into
+  other languages.
+
+---
+
+## Future  `[ai] [research]`
+
+- **Optional on-device commentary** — a small local LLM that writes short, clearly
+  labelled *commentary* on why a verse fits a question — **never** the translation
+  itself. Must keep the verse-text firewall intact.
+
+---
+
+## Docs  `[docs] [good-first-issue]`
+
+- **Contributor "your first PR" walkthrough**, with screenshots.
+- **Improve the READMEs** where anything is unclear or out of date.
