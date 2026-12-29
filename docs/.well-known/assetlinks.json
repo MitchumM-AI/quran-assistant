@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.mitchumm_ai.twa",
+        "sha256_cert_fingerprints": ["E3:32:EE:B4:6F:78:7C:4F:1A:03:0C:E6:41:CB:7A:76:DD:F0:02:9F:3F:62:8E:CC:00:09:4B:E3:87:93:68:93"]
+      }
+    }]
