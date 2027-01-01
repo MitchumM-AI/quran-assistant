@@ -6,12 +6,26 @@
  *  - Big immutable data (quran.json): CACHE-FIRST — never changes, serve fast.
  * Bump CACHE on any core-file change.
  */
-const CACHE = 'quran-assistant-v37';
+const CACHE = 'quran-assistant-v38';
 const ASSETS = [
-  './', './index.html', './styles.css', './app.js', './semantic.js',
+  './', './index.html', './fonts.css', './styles.css', './app.js', './semantic.js',
   './manifest.webmanifest', './concepts.json', './context-flags.json',
   './famous.json', './famous-collection.json', './data/quran.json',
-  './favicon.ico', './favicon-16x16.png', './favicon-32x32.png', './apple-touch-icon.png'
+  './favicon.ico', './favicon-16x16.png', './favicon-32x32.png', './apple-touch-icon.png',
+  './fonts/J7aRnpd8CGxBHpUrtLMA7w.woff2', './fonts/J7aRnpd8CGxBHpUgtLMA7w.woff2',
+  './fonts/J7aRnpd8CGxBHpUutLM.woff2', './fonts/J7acnpd8CGxBHp2VkaY6zp5yGw.woff2',
+  './fonts/J7acnpd8CGxBHp2VkaYxzp5yGw.woff2', './fonts/J7acnpd8CGxBHp2VkaY_zp4.woff2',
+  './fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpHtKgS4.woff2',
+  './fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKgS4.woff2',
+  './fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpntKgS4.woff2',
+  './fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2',
+  './fonts/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2',
+  './fonts/4UaZrFhTvxVnHDvUkUiHg8jprP4DOwFmO24p.woff2',
+  './fonts/4UaZrFhTvxVnHDvUkUiHg8jprP4DOwpmO24p.woff2',
+  './fonts/4UaZrFhTvxVnHDvUkUiHg8jprP4DOwRmOw.woff2',
+  './fonts/4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlQI-bKn.woff2',
+  './fonts/4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLl8I-bKn.woff2',
+  './fonts/4UaerFhTvxVnHDvUkUiHg8jprP4DM79DLlEI-Q.woff2'
 ];
 
 self.addEventListener('install', e => {
