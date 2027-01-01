@@ -6,11 +6,12 @@
  *  - Big immutable data (quran.json): CACHE-FIRST — never changes, serve fast.
  * Bump CACHE on any core-file change.
  */
-const CACHE = 'quran-assistant-v35';
+const CACHE = 'quran-assistant-v37';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './semantic.js',
   './manifest.webmanifest', './concepts.json', './context-flags.json',
-  './famous.json', './famous-collection.json', './data/quran.json'
+  './famous.json', './famous-collection.json', './data/quran.json',
+  './favicon.ico', './favicon-16x16.png', './favicon-32x32.png', './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {

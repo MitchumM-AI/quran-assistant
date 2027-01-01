@@ -20,6 +20,7 @@ let FAMOUS = {};        // famous passage/du'a description -> {match:[...], refs
 let FAMOUS_COLLECTION = { groups: [] }; // curated "Famous" reading collection
 let THEME_OF_REF = {};  // "s:a" -> theme name (for semantic "why" labels)
 let ASK_STATE = null;   // { order:[refs], reasons:{}, shown:N } for "show more"
+let ASK_SEQ = 0;        // latest runAsk request id; async results from older ids are dropped
 let FLAG_NARRATIVE = new Set();  // narrative/dialogue verses (down-rank for comfort)
 let FLAG_WARNING   = new Set();  // warning/punishment verses (down-rank for comfort)
 let READY = false;
@@ -289,9 +290,19 @@ function conceptRefs(q){
 let SMART = (()=>{ try { return localStorage.getItem('smart') !== '0'; } catch(e){ return true; } })();
 
 function runAsk(q){
+  const mySeq = ++ASK_SEQ; // invalidate any earlier Ask request still running
   const box = $('ask-results'), meta = $('ask-meta');
   q = (q||'').trim();
   if (!q){ box.innerHTML=''; meta.textContent=''; return; }
+
+  // A verse reference is not a question: show that exact verse via the same
+  // code Look up uses, and skip the meaning search entirely.
+  const parsed = parseRef(q);
+  if (parsed){
+    ASK_STATE = null;
+    renderParsedRef(box, meta, parsed);
+    return;
+  }
 
   // Instant first paint from the concept matcher so the user never waits.
   const cm = conceptRefs(q);
@@ -332,7 +343,7 @@ function runAsk(q){
   Semantic.warm(DATA)
     .then(() => Semantic.rank(myQuery, 25, rankOpts))   // fetch extra for "show more"
     .then(results => {
-      if ($('ask-input').value.trim() !== myQuery) return; // user moved on
+      if (mySeq !== ASK_SEQ || $('ask-input').value.trim() !== myQuery) return; // superseded or user moved on
       const good = results.filter(r => (r.base != null ? r.base : r.score) >= 0.22);
       const ranked = (good.length ? good : results.slice(0,3));
 
@@ -365,6 +376,7 @@ function runAsk(q){
       renderAskResults(box);
     })
     .catch(() => {
+      if (mySeq !== ASK_SEQ) return; // superseded — don't clobber a newer result
       // semantic failed — concept results (if any) already shown; otherwise fall back
       if (!cm.refs.length){
         meta.textContent = 'No matching theme found.';
@@ -441,11 +453,11 @@ function parseRef(input){
   return null;
 }
 
-function runLookup(input){
-  const box = $('lookup-result'), meta = $('lookup-meta');
+// Render a parsed reference into box/meta — shared by Look up and Ask.
+// `p` is a non-null { surah, ayah } from parseRef; a missing ayah is a
+// "not found" result, never a reason to fall back to meaning search.
+function renderParsedRef(box, meta, p){
   box.innerHTML=''; meta.textContent='';
-  const p = parseRef(input);
-  if (!p){ box.innerHTML = '<p class="empty">Couldn\'t read that reference. Try formats like <b>2:255</b> or <b>Al-Baqarah 255</b>.</p>'; return; }
   const a = (BY_SURAH[p.surah]||[]).find(x => x.ayah_number === p.ayah);
   if (!a){
     const sur = SURAHS.find(x=>x.num===p.surah);
@@ -454,6 +466,13 @@ function runLookup(input){
     return;
   }
   box.appendChild(verseCard(a));
+}
+
+function runLookup(input){
+  const box = $('lookup-result'), meta = $('lookup-meta');
+  const p = parseRef(input);
+  if (!p){ box.innerHTML = '<p class="empty">Couldn\'t read that reference. Try formats like <b>2:255</b> or <b>Al-Baqarah 255</b>.</p>'; meta.textContent=''; return; }
+  renderParsedRef(box, meta, p);
 }
 
 /* ---------------- SURAHS ---------------- */
