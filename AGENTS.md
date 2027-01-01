@@ -6,3 +6,4 @@
 - Make one small change at a time. Explain it before editing.
 - Never run git push. Mitch pushes himself.
 - Never read or commit keystores, passwords or tokens.
+- Never use --no-verify, never force push, and never change anything in .git/.
